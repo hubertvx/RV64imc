@@ -6,7 +6,9 @@ volatile uint64_t fromhost __attribute__((section(".tohost"), aligned(64)));
 void rt_putc(char c)
 {
     tohost = (1ULL << 56) | (1ULL << 48) | (uint8_t)c;
-    while (tohost);
+#ifndef RTL_SIM
+    while (tohost);   /* Spike clears tohost; the CV-Wally testbench does not */
+#endif
     fromhost = 0;
 }
 
