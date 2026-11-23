@@ -9,6 +9,9 @@
 #   make qext                build the Spike extensions: libqmac8.so (qmac8) and libqreq.so (qmac8 + qreq)
 #   make qtest               run tests/test_isa_qmac8.c (534,309 checks) and tests/test_isa_qreq.c on Spike
 #   make smoke               build and run tests/smoke_runtime.c (runtime only, no model data)
+#   make CONFIG=b0 layers    cycle benchmark: two real layers, first ROWS=16 input rows (RTL=1: only build for CVW)
+#   make CONFIG=b0 micro     cycle microbenchmark: small matrix multiply that stays in the D-cache (RTL=1)
+#   make CONFIG=b0 measure   run both cycle benchmarks on CVW and save them in results/rtl/
 #   make ktest               compile and run the kernel unit test on the PC (tests/test_kernels_host.c)
 
 RISCV   ?= /opt/riscv
@@ -63,7 +66,7 @@ LDFLAGS := -T src/runtime/linker.ld -Wl,--no-warn-rwx-segments
 SRCS    := src/runtime/startup.S src/runtime/runtime.c src/runtime/model_data.S \
            src/bench/bench_layer.c $(GEMM_SRC) $(REQ_SRC)
 
-.PHONY: all gen run test smoke ktest qext qtest nofp clean check bench
+.PHONY: all gen run test smoke ktest qext qtest nofp clean check bench layers micro measure
 all: $(ELF)
 
 gen: $(GEN)/weights.bin
@@ -117,6 +120,32 @@ smoke:
 	@mkdir -p build
 	$(CC) $(CFLAGS) $(LDFLAGS) -o $(SMOKE) src/runtime/startup.S src/runtime/runtime.c tests/smoke_runtime.c
 	$(SPIKE) --isa=$(ISA) $(SMOKE)
+
+# Cycle benchmarks. On Spike they check the results (mcycle = instruction count there). With RTL=1 they are only
+# built, for CV-Wally: -DRTL_SIM stops the runtime from waiting on tohost, and mcycle counts real cycles.
+RTL          ?=
+ROWS         ?= 16
+GENR         := build/gen_rtl
+TAG           = $(CONFIG)$(if $(RTL),_rtl)
+BENCH_CFLAGS  = $(filter-out -I$(GEN),$(CFLAGS)) -I$(GENR) $(if $(RTL),-DRTL_SIM)
+BENCH_SRC     = src/runtime/startup.S src/runtime/runtime.c $(GEMM_SRC) $(REQ_SRC)
+
+# only the two benchmarked layers, so the program stays small enough to simulate
+$(GENR)/model.h:
+	.venv/bin/python scripts/export_c.py --out $(GENR) --vector-layers blocks_0_mlp_fc1 blocks_0_attn_qkv
+
+layers: $(GENR)/model.h $(RUNDEPS)
+	@mkdir -p build
+	$(CC) $(BENCH_CFLAGS) -DBENCH_M=$(ROWS) $(LDFLAGS) -o build/layers_$(TAG).elf $(BENCH_SRC) src/runtime/model_data.S src/bench/bench_rtl.c
+	$(if $(RTL),,$(RUNSPIKE) --isa=$(ISA) build/layers_$(TAG).elf)
+
+micro: $(RUNDEPS)
+	@mkdir -p build
+	$(CC) $(filter-out -I$(GEN),$(CFLAGS)) $(if $(RTL),-DRTL_SIM) $(LDFLAGS) -o build/micro_$(TAG).elf $(BENCH_SRC) src/bench/bench_micro.c
+	$(if $(RTL),,$(RUNSPIKE) --isa=$(ISA) build/micro_$(TAG).elf)
+
+measure:
+	@bash scripts/measure.sh $(CONFIG)
 
 nofp: $(ELF)
 	@if $(OBJDUMP) -d $(ELF) | grep -E '[[:space:]](f(add|sub|mul|div|sqrt|lw|ld|sw|sd|cvt|mv|eq|lt|le|madd)\.|c\.f)'; then \
