@@ -12,6 +12,7 @@
 #   make CONFIG=b0 layers    cycle benchmark: two real layers, first ROWS=16 input rows (RTL=1: only build for CVW)
 #   make CONFIG=b0 micro     cycle microbenchmark: small matrix multiply that stays in the D-cache (RTL=1)
 #   make CONFIG=b0 measure   run both cycle benchmarks on CVW and save them in results/rtl/
+#   make rtltest TEST=tests/test_isa_qmac8.c   run one test program on CVW
 #   make ktest               compile and run the kernel unit test on the PC (tests/test_kernels_host.c)
 
 RISCV   ?= /opt/riscv
@@ -66,7 +67,7 @@ LDFLAGS := -T src/runtime/linker.ld -Wl,--no-warn-rwx-segments
 SRCS    := src/runtime/startup.S src/runtime/runtime.c src/runtime/model_data.S \
            src/bench/bench_layer.c $(GEMM_SRC) $(REQ_SRC)
 
-.PHONY: all gen run test smoke ktest qext qtest nofp clean check bench layers micro measure
+.PHONY: all gen run test smoke ktest qext qtest nofp clean check bench layers micro measure rtltest
 all: $(ELF)
 
 gen: $(GEN)/weights.bin
@@ -146,6 +147,10 @@ micro: $(RUNDEPS)
 
 measure:
 	@bash scripts/measure.sh $(CONFIG)
+
+TEST ?= tests/smoke_runtime.c
+rtltest:
+	@bash scripts/rtl_test.sh $(TEST)
 
 nofp: $(ELF)
 	@if $(OBJDUMP) -d $(ELF) | grep -E '[[:space:]](f(add|sub|mul|div|sqrt|lw|ld|sw|sd|cvt|mv|eq|lt|le|madd)\.|c\.f)'; then \
