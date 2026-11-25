@@ -1,6 +1,21 @@
 #include "runtime.h"
 #include "qreq.h"
 
+#ifndef N_RANDOM
+#ifdef RTL_SIM
+#define N_RANDOM 5000
+#else
+#define N_RANDOM 1000000
+#endif
+#endif
+#ifndef SWEEP
+#ifdef RTL_SIM
+#define SWEEP 500
+#else
+#define SWEEP 70000
+#endif
+#endif
+
 /*
  Verification of the qreq instruction (see src/isa/qmac8/qmac8.cc, built with -DWITH_QREQ).
 
@@ -142,7 +157,7 @@ int main(void)
     /* random triples: accumulator in the range a real GEMM produces (23 signed bits) and beyond, any valid
        multiplier, any shift 0..30 (the model uses 7..15) */
     uint64_t before = failed;
-    for (int i = 0; i < 1000000; i++)
+    for (int i = 0; i < N_RANDOM; i++)
     {
         int32_t acc = (int32_t)(rng() >> 33) - (1 << 30);
         if (i & 1)
@@ -158,7 +173,7 @@ int main(void)
     /* sweep: every accumulator near zero, every shift */
     before = failed;
     for (int e = 0; e <= 31; e++)
-        for (int32_t a = -70000; a <= 70000; a++)
+        for (int32_t a = -SWEEP; a <= SWEEP; a++)
             check("sweep", qreq(a, pack(1100000000, e)), ref(a, 1100000000, e));
     uint64_t sweep_failed = failed - before;
 

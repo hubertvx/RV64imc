@@ -5,6 +5,7 @@
 
 #define ONES 0x0101010101010101ULL
 #define QMAC(rd, rs1, rs2) ".insn r 0x0b, 0, 0, " rd ", " rs1 ", " rs2 "\n"
+#define QREQ(rd, rs1, rs2) ".insn r 0x0b, 1, 0, " rd ", " rs1 ", " rs2 "\n"
 
 static uint64_t failed, checks;
 static void check(const char *what, uint64_t got, uint64_t want)
@@ -60,6 +61,16 @@ int main(void)
         /* qmac8 flushed */
         __asm__ volatile("li %0, 500\n beq x0, x0, 1f\n" QMAC("%0", "%1", "%1") "1:\n" : "=&r"(r) : "r"(one));
         check("flushed qmac", r, 500);
+
+        /* qreq fed by a load (mem[0] = 1000, multiplier 0.5 gives 500, clamped to 127), result used at once */
+        __asm__ volatile("ld %1, 0(%2)\n" QREQ("%0", "%1", "%3") "addi %0, %0, 1\n"
+                         : "=&r"(r), "=&r"(t) : "r"(mem), "r"((uint64_t)(1u << 30)) : "memory");
+        check("load, qreq, addi", r, 128);
+
+        /* qreq result as the accumulator of a qmac8 immediately after it */
+        __asm__ volatile("li %1, 100\n" QREQ("%0", "%1", "%3") QMAC("%0", "%2", "%2")
+                         : "=&r"(r), "=&r"(t) : "r"(one), "r"((uint64_t)(1u << 30)));
+        check("qreq then qmac rd", r, 58);
     }
 
     rt_report("CHECKS", checks);
