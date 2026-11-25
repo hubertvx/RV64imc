@@ -1,12 +1,17 @@
-// Unit test of the xqmac execution unit alone (no pipeline): random and extreme operands, stall and flush.
+// Unit test of the xqmac execution unit alone (no pipeline): qmac8 and qreq, random and extreme operands, stall
+// and flush. The multiplier that qreq reuses (mul.sv) is modelled by one register holding the signed product.
 //   bash tests/rtl/run_xqmac_unit.sh
 module tb_xqmac;
-  logic        clk = 0, reset = 1, StallM = 0, FlushM = 0, QmacE = 0;
-  logic [63:0] A = 0, B = 0, C = 0, XqResultM;
-  logic        QmacM;
+  logic        clk = 0, reset = 1, StallM = 0, FlushM = 0, QmacE = 0, QreqE = 0;
+  logic [63:0] A = 0, B = 0, C = 0, ProdM = 0, XqResultM;
+  logic        QmacM, QreqM;
   int          checks = 0, failed = 0;
 
-  xqmac dut(.clk, .reset, .StallM, .FlushM, .QmacE, .A, .B, .C, .QmacM, .XqResultM);
+  xqmac dut(.clk, .reset, .StallM, .FlushM, .QmacE, .QreqE, .A, .B, .C, .ProdM, .QmacM, .QreqM, .XqResultM);
+
+  // stands in for mul.sv: product of the sign-extended low halves, registered from Execute to Memory
+  always_ff @(posedge clk)
+    if (~StallM) ProdM <= 64'(longint'($signed(A[31:0])) * longint'($signed(B[31:0])));
 
   always #5 clk = ~clk;
 
@@ -16,6 +21,23 @@ module tb_xqmac;
     for (int i = 0; i < 8; i++)
       sum += longint'($signed(a[8*i +: 8])) * longint'($signed(b[8*i +: 8]));
     return acc + 64'(sum);
+  endfunction
+
+  // the definition of qreq: src/kernels/requant.c written in SystemVerilog, independently of the hardware
+  function automatic logic [63:0] ref_qreq(input logic [63:0] a, b);
+    longint ab = longint'($signed(a[31:0])) * longint'($signed(b[31:0]));
+    longint hm, mask, rem, thr, v;
+    int     e = int'(b[36:32]);
+    ab += (ab >= 0) ? (64'sd1 <<< 30) : (64'sd1 - (64'sd1 <<< 30));
+    hm = (ab >= 0) ? (ab >>> 31) : -((-ab) >>> 31);
+    hm = longint'($signed(hm[31:0]));
+    mask = (64'sd1 <<< e) - 1;
+    rem = hm & mask;
+    thr = (mask >>> 1) + (hm < 0 ? 1 : 0);
+    v = (hm >>> e) + (rem > thr ? 1 : 0);
+    if (v > 127)  v = 127;
+    if (v < -128) v = -128;
+    return 64'(v);
   endfunction
 
   task automatic check(input string what, input logic [63:0] got, want);
@@ -34,6 +56,17 @@ module tb_xqmac;
     check("valid", 64'(QmacM), 64'd1);
   endtask
 
+  task automatic rq(input logic signed [31:0] acc, mult, input int e);
+    logic [63:0] a, b;
+    a = {$urandom, acc};                     // bits above 31 of rs1 are ignored
+    b = {$urandom, mult};
+    b[36:32] = 5'(e);                        // bits above 36 of rs2 are ignored
+    @(negedge clk) QreqE = 1; A = a; B = b;
+    @(negedge clk) QreqE = 0;
+    check("qreq", XqResultM, ref_qreq(a, b));
+    check("qreq valid", {62'd0, QmacM, QreqM}, 64'd1);
+  endtask
+
   initial begin
     repeat (2) @(negedge clk);
     reset = 0;
@@ -47,6 +80,21 @@ module tb_xqmac;
     op(-64'd1000, 64'h0807060504030201, {8{8'h01}});
     for (int n = 0; n < 100000; n++)
       op({$urandom, $urandom}, {$urandom, $urandom}, {$urandom, $urandom});
+
+    // qreq: ties, clamps, shift extremes, then random
+    rq(3, 32'sh40000000, 0);  rq(-3, 32'sh40000000, 0);  rq(6, 32'sh40000000, 1);  rq(-6, 32'sh40000000, 1);
+    rq(2000, 32'sh40000000, 0);  rq(-2000, 32'sh40000000, 0);  rq(254, 32'sh40000000, 0);  rq(-256, 32'sh40000000, 0);
+    rq(1000, 32'sh40000000, 31);  rq(-1000, 32'sh40000000, 31);  rq(100, -32'sh40000000, 0);  rq(123456, 0, 3);
+    for (int a = -3000; a <= 3000; a++)
+      for (int e = 0; e < 16; e++)
+        rq(a, 32'sd1518500250, e);
+    for (int n = 0; n < 100000; n++) begin
+      automatic int acc = $urandom;
+      automatic int mult = $urandom | 32'h40000000;
+      if (n % 2 == 1) acc = acc >>> 16;
+      if (n % 7 == 0) mult = $urandom;
+      rq(acc, mult & 32'h7FFFFFFF, $urandom % 32);
+    end
 
     // stall: the value in Memory must not change while StallM is high
     op(5, {8{8'h01}}, {8{8'h01}});            // result 13
