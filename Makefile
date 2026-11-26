@@ -13,6 +13,7 @@
 #   make CONFIG=b0 micro     cycle microbenchmark: small matrix multiply that stays in the D-cache (RTL=1)
 #   make CONFIG=b0 measure   run both cycle benchmarks on CVW and save them in results/rtl/
 #   make rtltest TEST=tests/test_isa_qmac8.c   run one test program on CVW
+#   make blocktest           check the block operators in C against the numpy reference, on the PC
 #   make ktest               compile and run the kernel unit test on the PC (tests/test_kernels_host.c)
 
 RISCV   ?= /opt/riscv
@@ -67,7 +68,7 @@ LDFLAGS := -T src/runtime/linker.ld -Wl,--no-warn-rwx-segments
 SRCS    := src/runtime/startup.S src/runtime/runtime.c src/runtime/model_data.S \
            src/bench/bench_layer.c $(GEMM_SRC) $(REQ_SRC)
 
-.PHONY: all gen run test smoke ktest qext qtest nofp clean check bench layers micro measure rtltest
+.PHONY: all gen run test smoke ktest qext qtest nofp clean check bench layers micro measure rtltest blocktest
 all: $(ELF)
 
 gen: $(GEN)/weights.bin
@@ -83,6 +84,15 @@ run: $(ELF) $(RUNDEPS)
 
 test: $(ELF) $(RUNDEPS)
 	@$(RUNSPIKE) --isa=$(ISA) $(ELF) > build/test.log; r=$$?; tail -1 build/test.log; exit $$r
+
+GENB := build/gen_block
+$(GENB)/block.bin:
+	.venv/bin/python scripts/export_block.py
+
+blocktest: $(GENB)/block.bin
+	@mkdir -p build
+	gcc -O2 -Wall -Wextra -I$(GENB) -Isrc/kernels -o build/blocktest tests/test_block_ops_host.c src/kernels/block_ops.c src/kernels/gemm_b0.c
+	build/blocktest $(GENB)/block.bin
 
 ktest:
 	@mkdir -p build
@@ -140,9 +150,11 @@ layers: $(GENR)/model.h $(RUNDEPS)
 	$(CC) $(BENCH_CFLAGS) -DBENCH_M=$(ROWS) $(LDFLAGS) -o build/layers_$(TAG).elf $(BENCH_SRC) src/runtime/model_data.S src/bench/bench_rtl.c
 	$(if $(RTL),,$(RUNSPIKE) --isa=$(ISA) build/layers_$(TAG).elf)
 
+# configurations with qmac8 also run the qmac8 latency / throughput test
+HASQ          = $(if $(filter x1 x2,$(CONFIG)),-DHAS_QMAC8)
 micro: $(RUNDEPS)
 	@mkdir -p build
-	$(CC) $(filter-out -I$(GEN),$(CFLAGS)) $(if $(RTL),-DRTL_SIM) $(LDFLAGS) -o build/micro_$(TAG).elf $(BENCH_SRC) src/bench/bench_micro.c
+	$(CC) $(filter-out -I$(GEN),$(CFLAGS)) $(if $(RTL),-DRTL_SIM) $(HASQ) $(LDFLAGS) -o build/micro_$(TAG).elf $(BENCH_SRC) src/bench/bench_micro.c
 	$(if $(RTL),,$(RUNSPIKE) --isa=$(ISA) build/micro_$(TAG).elf)
 
 measure:
