@@ -14,6 +14,7 @@
 #   make CONFIG=b0 measure   run both cycle benchmarks on CVW and save them in results/rtl/
 #   make rtltest TEST=tests/test_isa_qmac8.c   run one test program on CVW
 #   make blocktest           check the block operators in C against the numpy reference, on the PC
+#   make CONFIG=b0 block     build and run one whole Transformer block on Spike (RTL=1: only build for CVW)
 #   make ktest               compile and run the kernel unit test on the PC (tests/test_kernels_host.c)
 
 RISCV   ?= /opt/riscv
@@ -68,7 +69,7 @@ LDFLAGS := -T src/runtime/linker.ld -Wl,--no-warn-rwx-segments
 SRCS    := src/runtime/startup.S src/runtime/runtime.c src/runtime/model_data.S \
            src/bench/bench_layer.c $(GEMM_SRC) $(REQ_SRC)
 
-.PHONY: all gen run test smoke ktest qext qtest nofp clean check bench layers micro measure rtltest blocktest
+.PHONY: all gen run test smoke ktest qext qtest nofp clean check bench layers micro measure rtltest blocktest block
 all: $(ELF)
 
 gen: $(GEN)/weights.bin
@@ -88,6 +89,14 @@ test: $(ELF) $(RUNDEPS)
 GENB := build/gen_block
 $(GENB)/block.bin:
 	.venv/bin/python scripts/export_block.py
+
+# one complete Transformer block; the matrix multiplies are the kernels of CONFIG
+block: $(GENB)/block.bin $(RUNDEPS)
+	@mkdir -p build
+	$(CC) $(filter-out -I$(GEN),$(CFLAGS)) -Isrc/kernels -I$(GENB) -Wa,-I$(GENB) $(if $(RTL),-DRTL_SIM) $(LDFLAGS) \
+	    -o build/block_$(TAG).elf src/runtime/startup.S src/runtime/runtime.c src/runtime/block_data.S src/bench/bench_block.c \
+	    src/kernels/block_ops.c $(GEMM_SRC) $(REQ_SRC)
+	$(if $(RTL),,$(RUNSPIKE) --isa=$(ISA) build/block_$(TAG).elf)
 
 blocktest: $(GENB)/block.bin
 	@mkdir -p build
