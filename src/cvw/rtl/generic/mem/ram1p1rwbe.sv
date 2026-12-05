@@ -50,6 +50,14 @@ module ram1p1rwbe import cvw::*; #(parameter USE_SRAM = 0, DEPTH = 64, WIDTH = 4
   if ((USE_SRAM == 1) & (DEPTH > 64) & ((WIDTH == 128) | ((WIDTH >= 40) & (WIDTH <= 44)))) begin : banked // deeper cache arrays: banks of 64-entry SRAMs
     ram1p1rwbe_banked #(.DEPTH(DEPTH), .WIDTH(WIDTH)) sram(.clk, .ce, .addr, .din, .we, .bwe(bwe), .dout);
 
+  end else if ((USE_SRAM == 1) & (WIDTH == 64) & (DEPTH > 128)) begin : packed64 // scratchpad: two words in each 128-bit SRAM row
+    logic          halfQ;                              // which half the last access read
+    logic [127:0]  q;
+    flopen #(1) HalfReg(clk, ce, addr[0], halfQ);
+    ram1p1rwbe_banked #(.DEPTH(32'(DEPTH/2)), .WIDTH(128)) sram(.clk, .ce, .addr(addr[$clog2(DEPTH)-1:1]), .din({din, din}),
+      .we, .bwe(addr[0] ? {bwe, 8'b0} : {8'b0, bwe}), .dout(q));
+    assign dout = halfQ ? q[127:64] : q[63:0];
+
   end else if ((USE_SRAM == 1) & (WIDTH == 128) & (DEPTH == 64)) begin // Cache data subarray
     genvar index;
     // 64 x 128-bit SRAM

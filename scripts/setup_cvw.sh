@@ -13,7 +13,7 @@ esac
 
 root=$(cd "$(dirname "$0")/.." && pwd)
 patches=$root/src/cvw
-for f in 01_core_and_cache.patch 02_xqmac.patch; do
+for f in 01_core_and_cache.patch 02_xqmac.patch 03_scratchpad.patch; do
     [ -f "$patches/$f" ] || { echo "missing $patches/$f"; exit 1; }
 done
 command -v git > /dev/null || { echo "git is not installed"; exit 1; }
@@ -26,7 +26,10 @@ dest=$(pwd)
 git checkout --quiet "$commit"
 
 git apply --whitespace=nowarn "$patches/01_core_and_cache.patch"
-[ "$core" = baseline ] || git apply --whitespace=nowarn "$patches/02_xqmac.patch"
+if [ "$core" != baseline ]; then
+    git apply --whitespace=nowarn "$patches/02_xqmac.patch"
+    git apply --whitespace=nowarn "$patches/03_scratchpad.patch"      # extension: scratchpad configurations
+fi
 
 # the SRAM configurations used for synthesis are generated from config/derivlist.txt
 if command -v perl > /dev/null && WALLY=$dest perl bin/derivgen.pl > /dev/null 2>&1 \

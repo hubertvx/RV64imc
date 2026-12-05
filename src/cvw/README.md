@@ -7,6 +7,7 @@ these patches modify it.
 |:--|:--|
 | `01_core_and_cache.patch` | RV64IMC core configurations (64, 128, 256 KB data cache, each 4-way and 8-way) and SRAM mapping of deeper cache arrays. Alone, this is the **baseline** core. |
 | `02_xqmac.patch` | the `qmac8` and `qreq` instructions. Patches 1 and 2 give the **extended** core. |
+| `03_scratchpad.patch` | extension, on top of patches 1 and 2: a 32 KB scratchpad configuration (`rv64imc_qx_spm`), the 32 KB cache it is compared with (`rv64imc_qx_d32`), SRAM mapping of the scratchpad memory, and a testbench fix. |
 | `rtl/` | the full text of every SystemVerilog file the patches add or change, for reading |
 
 ## The RTL files
@@ -44,6 +45,7 @@ export WALLY=$HOME/cvw_rv64imc
 bash scripts/rtl_test.sh tests/test_hazard.c
 ```
 
+For the scratchpad comparison, `export CACHE_WALLY=$HOME/cvw_rv64imc` and run `bash scripts/spm_experiment.sh`.
 `measure.sh` and `block_rtl.sh` use the same `WALLY`. `rerun_all.sh` expects the tree at `~/WM/cvw`.
 
 Tested on macOS: a freshly set up extended tree passes the hazard test (44 checks) and a baseline tree passes the
