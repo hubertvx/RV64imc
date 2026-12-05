@@ -5,13 +5,15 @@
 #     bash cache_synth_ws.sh ra       RTL Architect only
 #     bash cache_synth_ws.sh dc       Design Compiler only
 #     bash cache_synth_ws.sh w8       the 8-way designs (64, 128, 256 KB), both tools: ~/ra_c64w8, ~/dc_c64w8, ...
+#     bash cache_synth_ws.sh spm      the scratchpad core (32 KB cache + 32 KB scratchpad), both tools: ~/ra_spm, ~/dc_spm
 #     bash cache_synth_ws.sh base     the BASELINE core (no custom instructions) with the 64 KB 4-way cache
 set -u
 cd "$HOME" || exit 1
 what=${1:-all}
-case "$what" in all|ra|dc|base|w8) ;; *) echo "usage: bash cache_synth_ws.sh [ra|dc|base|w8]"; exit 1 ;; esac
+case "$what" in all|ra|dc|base|w8|spm) ;; *) echo "usage: bash cache_synth_ws.sh [ra|dc|base|w8|spm]"; exit 1 ;; esac
 designs="c64 c128 c256"
 [ "$what" != w8 ] || designs="c64w8 c128w8 c256w8"
+[ "$what" != spm ] || designs="spm"
 pack=$HOME/cache_designs.tar.gz
 
 [ -f "$pack" ] || { echo "$pack is missing (copy it from the Mac)"; exit 1; }
