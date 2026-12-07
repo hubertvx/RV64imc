@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-Make one archive to copy to the EDA workstation: one version of CV-Wally with the professor's synthesis flow already
+Make one archive to copy to the EDA workstation: one version of CV-Wally with the synthesis flow already
 applied. Nothing has to be edited on the workstation or pushed to git.
 
   python3 scripts/synth_package.py --name baseline --ref main        # core without the custom instructions
@@ -8,10 +8,8 @@ applied. Nothing has to be edited on the workstation or pushed to git.
   add --nthucad for the NTHUCAD (ic*) machines instead of the EE workstation
 
 Output: build/synth_<name>.tar.gz
-
---ref is a commit or branch of the CV-Wally fork, so later edits cannot leak into a package. The professor's files are
-read from "docs/EDA Scripts"; the SRAM wrapper blocks are taken from the tutorial there.
 """
+
 import argparse
 import io
 import pathlib
@@ -24,7 +22,12 @@ import tarfile
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 EDA = ROOT / "docs" / "EDA Scripts"
 CONFIG = "rv64imc_qx"
-SRAM_WRAPPERS = ["ram1p1rwbe_64x44", "ram1p1rwbe_64x128", "ram2p1r1wbe_64x32", "ram2p1r1wbe_1024x68"]
+SRAM_WRAPPERS = [
+    "ram1p1rwbe_64x44",
+    "ram1p1rwbe_64x128",
+    "ram2p1r1wbe_64x32",
+    "ram2p1r1wbe_1024x68",
+]
 
 
 def replace(path, old, new):
@@ -54,7 +57,7 @@ def apply_flow(core, nthucad):
     shutil.copy(EDA / ".synopsys_dc.setup", syn / ".synopsys_dc.setup")
     shutil.copy(EDA / "synth.tcl", syn / "scripts" / "synth.tcl")
 
-    if nthucad:                                      # swap the commented library block
+    if nthucad:  # swap the commented library block
         setup = syn / ".synopsys_dc.setup"
         out, mode = [], None
         for line in setup.read_text().splitlines():
@@ -73,17 +76,29 @@ def apply_flow(core, nthucad):
         setup.write_text("\n".join(out) + "\n")
 
     wrapper = syn / "scripts" / "wrapperGen.py"
-    replace(wrapper, "with open(fin_path) as fin:", 'with open(fin_path, encoding="utf-8") as fin:')
-    replace(wrapper, 'with open(wrapperPath, "w") as fout:', 'with open(wrapperPath, "w", encoding="utf-8") as fout:')
+    replace(
+        wrapper,
+        "with open(fin_path) as fin:",
+        'with open(fin_path, encoding="utf-8") as fin:',
+    )
+    replace(
+        wrapper,
+        'with open(wrapperPath, "w") as fout:',
+        'with open(wrapperPath, "w", encoding="utf-8") as fout:',
+    )
 
     mk = syn / "Makefile"
-    rundc = ("rundc:\n"
-             "ifneq ($(filter $(TECH),tsmc28psyn saed32psyn),)\n"
-             "\tdc_shell-xg-t -64bit -topographical_mode -f scripts/$(NAME).tcl | tee $(OUTPUTDIR)/$(NAME).out\n"
-             "else\n"
-             "\tdc_shell-xg-t -64bit -f scripts/$(NAME).tcl | tee $(OUTPUTDIR)/$(NAME).out\n"
-             "endif\n")
-    text, n = re.subn(r"^rundc:\n.*?^endif\n", lambda m: rundc, mk.read_text(), flags=re.S | re.M)
+    rundc = (
+        "rundc:\n"
+        "ifneq ($(filter $(TECH),tsmc28psyn saed32psyn),)\n"
+        "\tdc_shell-xg-t -64bit -topographical_mode -f scripts/$(NAME).tcl | tee $(OUTPUTDIR)/$(NAME).out\n"
+        "else\n"
+        "\tdc_shell-xg-t -64bit -f scripts/$(NAME).tcl | tee $(OUTPUTDIR)/$(NAME).out\n"
+        "endif\n"
+    )
+    text, n = re.subn(
+        r"^rundc:\n.*?^endif\n", lambda m: rundc, mk.read_text(), flags=re.S | re.M
+    )
     if n != 1:
         sys.exit("synthDC/Makefile: rundc target not found")
     mk.write_text(text)
@@ -92,11 +107,22 @@ def apply_flow(core, nthucad):
         path = core / "src" / "generic" / "mem" / f"{name}.sv"
         text = path.read_text()
         # the vendor instance: from "TS..28.. sramIP(" to the first ");"
-        m = re.search(r"^[ \t]*TS\w*28HPCP\w+ sramIP\(.*?\);[^\n]*\n", text, re.S | re.M)
+        m = re.search(
+            r"^[ \t]*TS\w*28HPCP\w+ sramIP\(.*?\);[^\n]*\n", text, re.S | re.M
+        )
         if not m:
             sys.exit(f"{path}: vendor SRAM instance not found")
-        head = block.split("`else")[0]               # the SAED32 branch of the tutorial; keep the original as `else
-        path.write_text(text[:m.start()] + head + "`else\n" + m.group(0) + "`endif\n" + text[m.end():])
+        head = block.split("`else")[
+            0
+        ]  # the SAED32 branch of the tutorial; keep the original as `else
+        path.write_text(
+            text[: m.start()]
+            + head
+            + "`else\n"
+            + m.group(0)
+            + "`endif\n"
+            + text[m.end() :]
+        )
 
 
 RUN_SH = r"""#!/usr/bin/env bash
@@ -130,7 +156,9 @@ fi
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--name", required=True, help="baseline or xqmac")
-    ap.add_argument("--ref", required=True, help="commit or branch of the CV-Wally fork")
+    ap.add_argument(
+        "--ref", required=True, help="commit or branch of the CV-Wally fork"
+    )
     ap.add_argument("--wally", default=str(pathlib.Path.home() / "WM" / "cvw"))
     ap.add_argument("--nthucad", action="store_true")
     args = ap.parse_args()
@@ -140,29 +168,58 @@ def main():
     core = pkg / "core"
     shutil.rmtree(pkg, ignore_errors=True)
     core.mkdir(parents=True)
-    commit = subprocess.run(["git", "-C", str(wally), "rev-parse", "--short", args.ref], capture_output=True,
-                            text=True, check=True).stdout.strip()
-    archive = subprocess.run(["git", "-C", str(wally), "archive", args.ref, "src", "synthDC", "bin", "config"],
-                             capture_output=True, check=True)
+    commit = subprocess.run(
+        ["git", "-C", str(wally), "rev-parse", "--short", args.ref],
+        capture_output=True,
+        text=True,
+        check=True,
+    ).stdout.strip()
+    archive = subprocess.run(
+        [
+            "git",
+            "-C",
+            str(wally),
+            "archive",
+            args.ref,
+            "src",
+            "synthDC",
+            "bin",
+            "config",
+        ],
+        capture_output=True,
+        check=True,
+    )
     with tarfile.open(fileobj=io.BytesIO(archive.stdout)) as tar:
-        tar.extractall(core)                         # our own git archive
+        tar.extractall(core)  # our own git archive
 
     if not (core / "config" / CONFIG / "config.vh").exists():
         sys.exit(f"{args.ref}: config/{CONFIG} is not in that commit")
-    subprocess.run(["perl", str(wally / "bin" / "derivgen.pl")], env={"WALLY": str(core), "PATH": "/usr/bin:/bin"},
-                   check=True, capture_output=True)
+    subprocess.run(
+        ["perl", str(wally / "bin" / "derivgen.pl")],
+        env={"WALLY": str(core), "PATH": "/usr/bin:/bin"},
+        check=True,
+        capture_output=True,
+    )
     if not (core / "config" / "deriv" / f"syn_sram_{CONFIG}" / "config.vh").exists():
-        sys.exit(f"syn_sram_{CONFIG} was not derived: is it listed in config/derivlist.txt?")
+        sys.exit(
+            f"syn_sram_{CONFIG} was not derived: is it listed in config/derivlist.txt?"
+        )
     apply_flow(core, args.nthucad)
 
-    (pkg / "run_synth.sh").write_text(RUN_SH.replace("@NAME@", args.name).replace("@CONFIG@", CONFIG))
-    (pkg / "PACKAGE.txt").write_text(f"name {args.name}\nCV-Wally commit {commit} ({args.ref})\n"
-                                     f"libraries {'NTHUCAD' if args.nthucad else 'EE workstation'}\n")
+    (pkg / "run_synth.sh").write_text(
+        RUN_SH.replace("@NAME@", args.name).replace("@CONFIG@", CONFIG)
+    )
+    (pkg / "PACKAGE.txt").write_text(
+        f"name {args.name}\nCV-Wally commit {commit} ({args.ref})\n"
+        f"libraries {'NTHUCAD' if args.nthucad else 'EE workstation'}\n"
+    )
     out = ROOT / "build" / f"synth_{args.name}.tar.gz"
     with tarfile.open(out, "w:gz") as tar:
         tar.add(pkg, arcname=f"synth_{args.name}")
-    print(f"wrote {out.relative_to(ROOT)}  ({out.stat().st_size / 1e6:.1f} MB, CV-Wally {commit}, "
-          f"{'NTHUCAD' if args.nthucad else 'EE workstation'})")
+    print(
+        f"wrote {out.relative_to(ROOT)}  ({out.stat().st_size / 1e6:.1f} MB, CV-Wally {commit}, "
+        f"{'NTHUCAD' if args.nthucad else 'EE workstation'})"
+    )
 
 
 if __name__ == "__main__":
