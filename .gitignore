@@ -78,3 +78,7 @@ __pycache__/
 !/Makefile
 models/
 data/coco/
+/docs/EDA Scripts
+
+# macOS
+.DS_Store
