@@ -1,19 +1,19 @@
 diff --git a/config/derivlist.txt b/config/derivlist.txt
-index 862cf3aa1..2179e1be8 100644
+index 862cf3aa1..f28afcb3f 100644
 --- a/config/derivlist.txt
 +++ b/config/derivlist.txt
 @@ -1706,3 +1706,6 @@ USE_SRAM 1
  deriv syn_sram_rv64imc_qx_c256w8 rv64imc_qx_c256w8
  USE_SRAM 1
  
-+deriv syn_sram_rv64imc_qx_spm rv64imc_qx_spm
++deriv syn_sram_rv64imc_qx_spm8 rv64imc_qx_spm8
 +USE_SRAM 1
 +
-diff --git a/config/rv64imc_qx_d32/config.vh b/config/rv64imc_qx_d32/config.vh
+diff --git a/config/rv64imc_qx_d32w8/config.vh b/config/rv64imc_qx_d32w8/config.vh
 new file mode 100644
-index 000000000..4f208be35
+index 000000000..73f01e70a
 --- /dev/null
-+++ b/config/rv64imc_qx_d32/config.vh
++++ b/config/rv64imc_qx_d32w8/config.vh
 @@ -0,0 +1,239 @@
 +//////////////////////////////////////////
 +// config.vh
@@ -142,9 +142,9 @@ index 000000000..4f208be35
 +
 +// Cache configuration.  Sizes should be a power of two
 +// typical configuration 4 ways, 4096 bytes per way, 256 bit or more lines
-+localparam DCACHE_NUMWAYS = 32'd4;
-+localparam DCACHE_WAYSIZEINBYTES = 32'd8192;
-+localparam DCACHE_LINELENINBITS = 32'd1024;
++localparam DCACHE_NUMWAYS = 32'd8;
++localparam DCACHE_WAYSIZEINBYTES = 32'd4096;
++localparam DCACHE_LINELENINBITS = 32'd512;
 +localparam ICACHE_NUMWAYS = 32'd16;
 +localparam ICACHE_WAYSIZEINBYTES = 32'd4096;
 +localparam ICACHE_LINELENINBITS = 32'd512;
@@ -254,11 +254,11 @@ index 000000000..4f208be35
 +localparam logic USE_SRAM = 0;
 +
 +`include "config-shared.vh"
-diff --git a/config/rv64imc_qx_spm/config.vh b/config/rv64imc_qx_spm/config.vh
+diff --git a/config/rv64imc_qx_spm8/config.vh b/config/rv64imc_qx_spm8/config.vh
 new file mode 100644
-index 000000000..6265abc1b
+index 000000000..d5d721705
 --- /dev/null
-+++ b/config/rv64imc_qx_spm/config.vh
++++ b/config/rv64imc_qx_spm8/config.vh
 @@ -0,0 +1,239 @@
 +//////////////////////////////////////////
 +// config.vh
@@ -387,9 +387,9 @@ index 000000000..6265abc1b
 +
 +// Cache configuration.  Sizes should be a power of two
 +// typical configuration 4 ways, 4096 bytes per way, 256 bit or more lines
-+localparam DCACHE_NUMWAYS = 32'd4;
-+localparam DCACHE_WAYSIZEINBYTES = 32'd8192;
-+localparam DCACHE_LINELENINBITS = 32'd1024;
++localparam DCACHE_NUMWAYS = 32'd8;
++localparam DCACHE_WAYSIZEINBYTES = 32'd4096;
++localparam DCACHE_LINELENINBITS = 32'd512;
 +localparam ICACHE_NUMWAYS = 32'd16;
 +localparam ICACHE_WAYSIZEINBYTES = 32'd4096;
 +localparam ICACHE_LINELENINBITS = 32'd512;

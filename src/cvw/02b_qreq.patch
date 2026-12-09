@@ -1,0 +1,221 @@
+diff --git a/src/ieu/controller.sv b/src/ieu/controller.sv
+index 1aa9d585c..ced8bb687 100644
+--- a/src/ieu/controller.sv
++++ b/src/ieu/controller.sv
+@@ -72,7 +72,7 @@ module controller import cvw::*;  #(parameter cvw_t P) (
+   output logic        LSUPrefetchM,            // data prefetch
+   output logic [1:0]  ForwardAE, ForwardBE,    // Select signals for forwarding multiplexers
+   output logic [1:0]  ForwardCE,               // Xqmac: forwarding select for the third operand (old rd)
+-  output logic        QmacE,                   // Xqmac: qmac8 is in Execute
++  output logic        QmacE, QreqE,            // Xqmac: qmac8 or qreq is in Execute
+   // Memory stage control signals
+   input  logic        StallM, FlushM,          // Stall, flush Memory stage
+   output logic [1:0]  MemRWE,                  // Mem read/write: MemRWE[1] = 1 for read, MemRWE[0] = 1 for write
+@@ -159,7 +159,7 @@ module controller import cvw::*;  #(parameter cvw_t P) (
+   logic        IFUPrefetchD;                   // instruction prefetch
+   logic        LSUPrefetchD, LSUPrefetchE;     // data prefetch
+   logic        MatchDE;                        // Match between a source register in Decode stage and destination register in Execute stage
+-  logic        QmacD;                          // Xqmac: qmac8 is in Decode
++  logic        QmacD, QreqD;                   // Xqmac: qmac8 / qreq is in Decode
+   logic        FCvtIntStallD, MDUStallD, CSRRdStallD; // Stall due to fcvt to integer, multiply/divide, CSR read
+   logic        FunctCZeroD;                    // Funct7 and Funct3 indicate czero.* (not including Op check)
+   logic        BUW64D;                         // Indicates if it is a .uw type B instruction in Decode Stage
+@@ -172,8 +172,9 @@ module controller import cvw::*;  #(parameter cvw_t P) (
+   assign Rs2D    = InstrD[24:20];
+   assign RdD     = InstrD[11:7];
+ 
+-  // Xqmac: custom-0 opcode, funct7 = 0, funct3 = 0 is qmac8
++  // Xqmac: custom-0 opcode, funct7 = 0, funct3 = 0 is qmac8 and funct3 = 1 is qreq
+   assign QmacD   = (OpD == 7'b0001011) & (Funct7D == 7'b0000000) & (Funct3D == 3'b000);
++  assign QreqD   = (OpD == 7'b0001011) & (Funct7D == 7'b0000000) & (Funct3D == 3'b001);
+ 
+   // Funct 7 checking
+   // Be rigorous about detecting illegal instructions if CSRs or bit manipulation or conditional ops are supported
+@@ -258,8 +259,8 @@ module controller import cvw::*;  #(parameter cvw_t P) (
+                       ControlsD = `CTRLW'b1_000_01_10_001_0_0_0_0_0_0_0_0_0_00_0_0; // loads
+       7'b0000111: if (FLSFunctD)
+                       ControlsD = `CTRLW'b0_000_01_10_001_0_0_0_0_0_0_0_0_0_00_0_1; // flw - only legal if FP supported
+-      7'b0001011: if (QmacD)
+-                      ControlsD = `CTRLW'b1_000_00_00_011_0_0_0_0_0_0_0_0_1_00_0_0; // qmac8: same controls as mul
++      7'b0001011: if (QmacD | QreqD)
++                      ControlsD = `CTRLW'b1_000_00_00_011_0_0_0_0_0_0_0_0_1_00_0_0; // Xqmac: same controls as mul
+       7'b0001111: if (FenceFunctD) begin
+                     if (P.ZIFENCEI_SUPPORTED)
+                       ControlsD = `CTRLW'b0_000_00_00_000_0_0_0_0_0_0_0_1_0_00_0_0; // fence
+@@ -440,7 +441,7 @@ module controller import cvw::*;  #(parameter cvw_t P) (
+   flopenrc #(5)  Rs1EReg(clk, reset, FlushE, ~StallE, Rs1D, Rs1E);
+   flopenrc #(5)  Rs2EReg(clk, reset, FlushE, ~StallE, Rs2D, Rs2E);
+   flopenrc #(5)  RdEReg(clk, reset, FlushE, ~StallE, RdD, RdE);
+-  flopenrc #(1)  QmacEReg(clk, reset, FlushE, ~StallE, QmacD, QmacE);
++  flopenrc #(2)  XqEReg(clk, reset, FlushE, ~StallE, {QmacD, QreqD}, {QmacE, QreqE});
+ 
+   // Branch Logic
+   //  The comparator handles both signed and unsigned branches using BranchSignedE
+diff --git a/src/ieu/ieu.sv b/src/ieu/ieu.sv
+index fa04fc981..352a5ab70 100644
+--- a/src/ieu/ieu.sv
++++ b/src/ieu/ieu.sv
+@@ -45,7 +45,7 @@ module ieu import cvw::*;  #(parameter cvw_t P) (
+   output logic [2:0]        Funct3E,                          // Funct3 instruction field
+   output logic [P.XLEN-1:0] ForwardedSrcAE, ForwardedSrcBE,   // ALU src inputs before the mux choosing between them and PCE to put in srcA/B
+   output logic [P.XLEN-1:0] ForwardedSrcCE,                   // Xqmac: third operand (old rd)
+-  output logic              QmacE,                            // Xqmac: qmac8 is in Execute
++  output logic              QmacE, QreqE,                     // Xqmac: qmac8 or qreq is in Execute
+   output logic [4:0]        RdE,                              // Destination register
+   output logic              MDUActiveE,                       // Mul/Div instruction being executed
+   output logic [3:0]        CMOpM,                            // 1: cbo.inval; 2: cbo.clean; 4: cbo.flush; 8: cbo.zero
+@@ -117,7 +117,7 @@ module ieu import cvw::*;  #(parameter cvw_t P) (
+     .PCSrcE, .ALUSrcAE, .ALUSrcBE, .ALUResultSrcE, .ALUSelectE,
+     .Funct3E, .Funct7E, .IntDivE, .W64E, .UW64E, .SubArithE, .BranchD, .BranchE, .JumpD, .JumpE,
+     .BranchSignedE, .BSelectE, .ZBBSelectE, .BALUControlE, .BMUActiveE, .CZeroE, .MDUActiveE,
+-    .FCvtIntE, .ForwardAE, .ForwardBE, .ForwardCE, .QmacE, .CMOpM, .IFUPrefetchE, .LSUPrefetchM,
++    .FCvtIntE, .ForwardAE, .ForwardBE, .ForwardCE, .QmacE, .QreqE, .CMOpM, .IFUPrefetchE, .LSUPrefetchM,
+     .StallM, .FlushM, .MemRWE, .MemRWM, .CSRReadM, .CSRWriteM, .PrivilegedM, .AtomicM, .Funct3M,
+     .FlushDCacheM, .InstrValidM, .InstrValidE, .InstrValidD, .FWriteIntM,
+     .StallW, .FlushW, .RegWriteW, .IntDivW, .ResultSrcW, .CSRWriteFenceM, .InvalidateICacheM,
+diff --git a/src/mdu/mdu.sv b/src/mdu/mdu.sv
+index 73f195e44..4a943c645 100644
+--- a/src/mdu/mdu.sv
++++ b/src/mdu/mdu.sv
+@@ -33,7 +33,7 @@ module mdu import cvw::*;  #(parameter cvw_t P) (
+   input  logic              FlushE, FlushM, FlushW,
+   input  logic [P.XLEN-1:0] ForwardedSrcAE, ForwardedSrcBE, // inputs A and B from IEU forwarding mux output
+   input  logic [P.XLEN-1:0] ForwardedSrcCE,                 // Xqmac: old value of rd
+-  input  logic              QmacE,                          // Xqmac: qmac8 is in Execute
++  input  logic              QmacE, QreqE,                   // Xqmac: qmac8 or qreq is in Execute
+   input  logic [2:0]        Funct3E, Funct3M,               // type of MDU operation
+   input  logic              IntDivE, W64E,                  // Integer division/remainder, and W-type instructions
+   input  logic              MDUActiveE,                     // Mul/Div instruction being executed
+@@ -48,14 +48,18 @@ module mdu import cvw::*;  #(parameter cvw_t P) (
+   logic                     W64M;                           // W-type instruction
+   logic [P.XLEN-1:0]        WResultM;                       // value handed to Writeback
+   logic [63:0]              XqResultM;                      // Xqmac result
+-  logic                     QmacM;                          // qmac8 is in Memory
++  logic                     QmacM, QreqM;                   // Xqmac instruction is in Memory
++  logic [P.XLEN-1:0]        MulA, MulB;                     // multiplier operands
+ 
+   // Multiplier
+-  mul #(P.XLEN) mul(.clk, .reset, .StallM, .FlushM, .ForwardedSrcAE, .ForwardedSrcBE, .Funct3E, .ProdM);
++  // Xqmac: qreq multiplies the low 32 bits of rs1 and rs2 as signed numbers, so sign-extend them first
++  assign MulA = QreqE ? {{32{ForwardedSrcAE[31]}}, ForwardedSrcAE[31:0]} : ForwardedSrcAE;
++  assign MulB = QreqE ? {{32{ForwardedSrcBE[31]}}, ForwardedSrcBE[31:0]} : ForwardedSrcBE;
++  mul #(P.XLEN) mul(.clk, .reset, .StallM, .FlushM, .ForwardedSrcAE(MulA), .ForwardedSrcBE(MulB), .Funct3E, .ProdM);
+ 
+   // Xqmac execution unit (RV64 only)
+-  xqmac xqmac(.clk, .reset, .StallM, .FlushM, .QmacE, .A(ForwardedSrcAE), .B(ForwardedSrcBE), .C(ForwardedSrcCE),
+-    .QmacM, .XqResultM);
++  xqmac xqmac(.clk, .reset, .StallM, .FlushM, .QmacE, .QreqE, .A(ForwardedSrcAE), .B(ForwardedSrcBE),
++    .C(ForwardedSrcCE), .ProdM(ProdM[63:0]), .QmacM, .QreqM, .XqResultM);
+ 
+   // Divider
+   // Start a divide when a new division instruction is received and the divider isn't already busy or finishing
+@@ -93,6 +97,6 @@ module mdu import cvw::*;  #(parameter cvw_t P) (
+   end
+ 
+   // Writeback stage pipeline register
+-  assign WResultM = QmacM ? XqResultM : MDUResultM;
++  assign WResultM = (QmacM | QreqM) ? XqResultM : MDUResultM;
+   flopenrc #(P.XLEN) MDUResultWReg(clk, reset, FlushW, ~StallW, WResultM, MDUResultW);
+ endmodule // mdu
+diff --git a/src/mdu/xqmac.sv b/src/mdu/xqmac.sv
+index 743c267d2..f76983340 100644
+--- a/src/mdu/xqmac.sv
++++ b/src/mdu/xqmac.sv
+@@ -6,22 +6,33 @@
+ // qmac8 rd, rs1, rs2 :  rd = rd + sum_{i=0..7} int8(rs1[8i+7:8i]) * int8(rs2[8i+7:8i])
+ //   Execute: eight 8x8 multipliers and an adder tree.
+ //   Memory:  add the running sum (the old value of rd).
+-// The result reaches Writeback like the result of a mul.
++// qreq rd, rs1, rs2 :  rd = clamp8(round_shift(high_mul(rs1[31:0], rs2[31:0]), rs2[36:32]))
++//   Execute: the 64x64 multiplier of mul.sv forms the product (operands sign-extended in mdu.sv).
++//   Memory:  round, shift and clamp.  high_mul(a, b) = (a*b + 2^30) >>> 31 for both signs.
++// Both results reach Writeback like the result of a mul.
+ ///////////////////////////////////////////
+ 
+ module xqmac (
+   input  logic        clk, reset,
+   input  logic        StallM, FlushM,
+-  input  logic        QmacE,               // qmac8 is in Execute
++  input  logic        QmacE, QreqE,        // which custom instruction is in Execute
+   input  logic [63:0] A, B,                // forwarded rs1, rs2 (Execute)
+   input  logic [63:0] C,                   // forwarded rd, the running sum (Execute)
+-  output logic        QmacM,               // qmac8 is in Memory
++  input  logic [63:0] ProdM,               // low 64 bits of the multiplier product (Memory), used by qreq
++  output logic        QmacM, QreqM,        // custom instruction is in Memory
+   output logic [63:0] XqResultM            // result (Memory)
+ );
+ 
+   logic signed [15:0] PE [8];              // int8 x int8 lies in [-16256, 16384]
+   logic signed [18:0] SumE, SumM;          // eight products reach +131072: 19 signed bits
+-  logic        [63:0] CM;
++  logic        [63:0] CM, QmacResM, QreqResM;
++  /* verilator lint_off UNUSEDSIGNAL */
++  logic        [63:0] NudgedM;             // only bits 62:31 are used
++  /* verilator lint_on UNUSEDSIGNAL */
++  logic        [4:0]  ShM;
++  logic signed [31:0] HighM, QuotM, ValM;
++  logic        [31:0] MaskM, RemM, ThreshM;
++  logic        [7:0]  ClampM;
+   genvar i;
+ 
+   // Execute stage
+@@ -35,10 +46,25 @@ module xqmac (
+   end
+ 
+   // Execute -> Memory registers
+-  flopenrc #(1)  KindReg(clk, reset, FlushM, ~StallM, QmacE, QmacM);
++  flopenrc #(2)  KindReg(clk, reset, FlushM, ~StallM, {QmacE, QreqE}, {QmacM, QreqM});
+   flopenrc #(19) SumReg (clk, reset, FlushM, ~StallM, SumE, SumM);
+   flopenrc #(64) AccReg (clk, reset, FlushM, ~StallM, C, CM);
++  flopenrc #(5)  ShReg  (clk, reset, FlushM, ~StallM, B[36:32], ShM);
+ 
+-  // Memory stage
+-  assign XqResultM = CM + {{45{SumM[18]}}, SumM};
++  // Memory stage: qmac8
++  assign QmacResM = CM + {{45{SumM[18]}}, SumM};
++
++  // Memory stage: qreq. round_shift rounds ties away from zero, as in src/kernels/requant.c
++  assign NudgedM = ProdM + 64'h0000_0000_4000_0000;
++  assign HighM   = NudgedM[62:31];
++  assign MaskM   = (32'd1 << ShM) - 32'd1;
++  assign RemM    = HighM & MaskM;
++  assign ThreshM = (MaskM >> 1) + {31'b0, HighM[31]};
++  assign QuotM   = HighM >>> ShM;          // on its own line: an unsigned term would make >>> a logical shift
++  assign ValM    = QuotM + $signed({31'b0, RemM > ThreshM});
++  assign ClampM  = (ValM > 32'sd127)  ? 8'h7F :
++                   (ValM < -32'sd128) ? 8'h80 : ValM[7:0];
++  assign QreqResM = {{56{ClampM[7]}}, ClampM};
++
++  assign XqResultM = QreqM ? QreqResM : QmacResM;
+ endmodule
+diff --git a/src/wally/wallypipelinedcore.sv b/src/wally/wallypipelinedcore.sv
+index 9fa93cc1f..b78a75ace 100644
+--- a/src/wally/wallypipelinedcore.sv
++++ b/src/wally/wallypipelinedcore.sv
+@@ -58,7 +58,7 @@ module wallypipelinedcore import cvw::*; #(parameter cvw_t P) (
+   logic [1:0]                    AtomicM;
+   logic [P.XLEN-1:0]             ForwardedSrcAE, ForwardedSrcBE;
+   logic [P.XLEN-1:0]             ForwardedSrcCE;                  // Xqmac
+-  logic                          QmacE;                           // Xqmac
++  logic                          QmacE, QreqE;                    // Xqmac
+   logic [P.XLEN-1:0]             SrcAM;
+   logic [2:0]                    Funct3E;
+   logic [31:0]                   InstrD;
+@@ -204,7 +204,7 @@ module wallypipelinedcore import cvw::*; #(parameter cvw_t P) (
+     .InstrD, .STATUS_FS, .ENVCFG_CBE, .IllegalIEUFPUInstrD, .IllegalBaseInstrD,
+     // Execute Stage interface
+     .PCE, .PCLinkE, .FWriteIntE, .FCvtIntE, .IEUAdrE, .IntDivE, .W64E,
+-    .Funct3E, .ForwardedSrcAE, .ForwardedSrcBE, .ForwardedSrcCE, .QmacE, .MDUActiveE, .CMOpM, .IFUPrefetchE, .LSUPrefetchM,
++    .Funct3E, .ForwardedSrcAE, .ForwardedSrcBE, .ForwardedSrcCE, .QmacE, .QreqE, .MDUActiveE, .CMOpM, .IFUPrefetchE, .LSUPrefetchM,
+     // Memory stage interface
+     .SquashSCW,  // from LSU
+     .MemRWE,     // read/write control goes to LSU
+@@ -323,7 +323,7 @@ module wallypipelinedcore import cvw::*; #(parameter cvw_t P) (
+   // multiply/divide unit
+   if (P.ZMMUL_SUPPORTED) begin : mdu
+     mdu #(P) mdu(.clk, .reset, .StallM, .StallW, .FlushE, .FlushM, .FlushW,
+-      .ForwardedSrcAE, .ForwardedSrcBE, .ForwardedSrcCE, .QmacE,
++      .ForwardedSrcAE, .ForwardedSrcBE, .ForwardedSrcCE, .QmacE, .QreqE,
+       .Funct3E, .Funct3M, .IntDivE, .W64E, .MDUActiveE,
+       .MDUResultW, .DivBusyE);
+   end else begin // no M instructions supported
