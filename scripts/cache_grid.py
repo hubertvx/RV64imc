@@ -1,7 +1,8 @@
 #!/usr/bin/env python3
 """
 L1 data-cache design exploration: every combination of size (64, 128, 256 KB), ways (4, 8) and line size
-(32, 64, 128 bytes) on CVW, with the X2 two-layer benchmark
+(32, 64, 128 bytes) on CVW, with the X2 two-layer benchmark, plus two reference points: the data cache the project
+core started with (64 KB, 16-way, 64-byte lines) and the data cache of CV-Wally's own rv64gc configuration (16 KB, 4-way, 64-byte lines)
 Output: results/cache_grid/<point>.txt (what the program printed) and results/cache_grid.csv
 """
 
@@ -22,7 +23,8 @@ LOGS = ROOT / "results" / "cache_grid"
 CSV = ROOT / "results" / "cache_grid.csv"
 ELF = ROOT / "build" / "cache" / "grid_x2.elf"
 SIZES, WAYS, LINES = (64, 128, 256), (4, 8), (32, 64, 128)
-REFERENCE = (64, 16, 64)
+REFERENCE = (64, 16, 64)  # the rv64imc_qx data cache before the cache study
+CVW_DEFAULT = (16, 4, 64)  # the data cache of CV-Wally's rv64gc configuration (below the 64 KB minimum, for comparison)
 LAYERS = ("mlp_fc1", "attn_qkv")
 
 
@@ -31,7 +33,7 @@ def name_of(size, ways, line):
 
 
 def points():
-    return [REFERENCE] + list(itertools.product(SIZES, WAYS, LINES))
+    return [REFERENCE, CVW_DEFAULT] + list(itertools.product(SIZES, WAYS, LINES))
 
 
 def configure(size, ways, line):
@@ -125,21 +127,18 @@ def compare():
         None,
     )
     print(
-        f"\n{'size':>6}{'ways':>6}{'line':>6}{'mlp_fc1':>12}{'attn_qkv':>12}{'total':>12}{'vs core':>9}"
+        f"\n{'size':>6}{'ways':>6}{'line':>6}{'mlp_fc1':>12}{'attn_qkv':>12}{'total':>12}{'vs default':>12}"
     )
     for r in sorted(rows, key=lambda r: r["total_cycles"]):
         change = f"{100 * (r['total_cycles'] / ref - 1):+.1f}%" if ref else "-"
-        mark = (
-            "  <- your core"
-            if (r["size_kb"], r["ways"], r["line_bytes"]) == REFERENCE
-            else ""
-        )
+        key = (r["size_kb"], r["ways"], r["line_bytes"])
+        mark = {REFERENCE: "  <- rv64imc_qx default (reference)", CVW_DEFAULT: "  <- CV-Wally default"}.get(key, "")
         print(
             f"{r['size_kb']:>4}KB{r['ways']:>6}{r['line_bytes']:>5}B{r['mlp_fc1_cycles']:>12,}{r['attn_qkv_cycles']:>12,}"
-            f"{r['total_cycles']:>12,}{change:>9}{mark}"
+            f"{r['total_cycles']:>12,}{change:>12}{mark}"
         )
 
-    grid = [r for r in rows if r["ways"] in WAYS]
+    grid = [r for r in rows if r["ways"] in WAYS and r["size_kb"] in SIZES]
     if grid:
         best = min(grid, key=lambda r: r["total_cycles"])
         near = min(
@@ -160,8 +159,15 @@ def main():
     ap.add_argument(
         "--parallel", type=int, default=3, help="simulations at the same time"
     )
+    ap.add_argument(
+        "--only",
+        nargs="+",
+        metavar="NAME",
+        help="simulate only these points, for example s16w4l64 (the saved logs of the others are kept)",
+    )
     args = ap.parse_args()
     LOGS.mkdir(parents=True, exist_ok=True)
+    chosen = [p for p in points() if not args.only or name_of(*p) in args.only]
     if not args.table:
         os.environ["WALLY"] = str(WALLY)
         os.environ["PATH"] = f"{WALLY / 'bin'}:{os.environ['PATH']}"
@@ -175,10 +181,10 @@ def main():
         ELF.parent.mkdir(parents=True, exist_ok=True)
         shutil.copy(ROOT / "build" / "layers_x2_rtl.elf", ELF)
         pathlib.Path(f"{ELF}.memfile").unlink(missing_ok=True)
-        for p in points():  # all first: a later new one makes CV-Wally rebuild others
+        for p in chosen:  # all first: a later new one makes CV-Wally rebuild others
             configure(*p)
         with concurrent.futures.ThreadPoolExecutor(args.parallel) as pool:
-            list(pool.map(simulate, points()))
+            list(pool.map(simulate, chosen))
     compare()
 
 

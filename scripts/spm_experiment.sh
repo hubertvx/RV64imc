@@ -1,21 +1,22 @@
 #!/usr/bin/env bash
-# Extension experiment: a software-managed scratchpad against a data cache with the same total data memory.
+# Extension experiment: a software-managed scratchpad against a data cache with the same total data memory, on X2.
 #   bash scripts/spm_experiment.sh
-# All caches are 4-way with 128-byte lines. The scratchpad is CV-Wally's tightly integrated data memory.
-# It needs the CV-Wally copy with src/cvw/03_scratchpad.patch: ~/WM/cvw-cache (CACHE_WALLY for another place).
+# The caches have 4 KB ways and 64-byte lines like the default cache: 64 KB is the default (16-way), 32 KB is 8-way.
+# The scratchpad is CV-Wally's tightly integrated data memory.
+# It needs the CV-Wally copy made by: bash scripts/setup_cvw.sh study ~/WM/cvw_study  (CACHE_WALLY for another place).
 # WALLY is not used, because a shell usually has it set to the main copy.
 #
 #   point_kernel   core                      program
-#   d64_x2         64 KB cache               X2 as measured
-#   d64_tile       64 KB cache               X2's inner loop, weights processed in blocks (gemm_x1_tile.c)
-#   d32_x2         32 KB cache               X2
-#   d32_tile       32 KB cache               blocks
+#   d64_x2         64 KB cache, 16-way       X2 as measured
+#   d64_tile       64 KB cache, 16-way       X2's inner loop, weights processed in blocks (gemm_x1_tile.c)
+#   d32_x2         32 KB cache, 8-way        X2
+#   d32_tile       32 KB cache, 8-way        blocks
 #   spm_tile       32 KB cache + 32 KB SPM   blocks, each block copied into the scratchpad first
 set -eu
-export WALLY=${CACHE_WALLY:-$HOME/WM/cvw-cache}
+export WALLY=${CACHE_WALLY:-$HOME/WM/cvw_study}
 export PATH=$WALLY/bin:$PATH
 export JOBS=${JOBS:-8}
-[ -f "$WALLY/config/rv64imc_qx_spm/config.vh" ] || { echo "$WALLY has no scratchpad core: set CACHE_WALLY"; exit 1; }
+[ -f "$WALLY/config/rv64imc_qx_spm8/config.vh" ] || { echo "$WALLY has no scratchpad core: set CACHE_WALLY"; exit 1; }
 root=$(cd "$(dirname "$0")/.." && pwd)
 cd "$root"
 tiled=src/kernels/gemm_x1_tile.c
@@ -36,7 +37,7 @@ run() {   # run <point_kernel> <core> <program>
 }
 run d64_x2   rv64imc_qx     x2
 run d64_tile rv64imc_qx     tile
-run d32_x2   rv64imc_qx_d32 x2
-run d32_tile rv64imc_qx_d32 tile
-run spm_tile rv64imc_qx_spm spm
+run d32_x2   rv64imc_qx_d32w8 x2
+run d32_tile rv64imc_qx_d32w8 tile
+run spm_tile rv64imc_qx_spm8 spm
 python3 scripts/cache_table.py results/spm results/spm.csv d64:x2

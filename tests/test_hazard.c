@@ -1,5 +1,5 @@
 /*
- pipeline hazard test for the Xqmac instructions in cvw
+ pipeline hazard test for the Xqmac instructions in cvw (44 checks; 36 with -DNO_QREQ, for a core without qreq)
  */
 #include "runtime.h"
 
@@ -62,6 +62,7 @@ int main(void)
         __asm__ volatile("li %0, 500\n beq x0, x0, 1f\n" QMAC("%0", "%1", "%1") "1:\n" : "=&r"(r) : "r"(one));
         check("flushed qmac", r, 500);
 
+#ifndef NO_QREQ                    /* -DNO_QREQ: for the core that has qmac8 only (36 checks instead of 44) */
         /* qreq fed by a load (mem[0] = 1000, multiplier 0.5 gives 500, clamped to 127), result used at once */
         __asm__ volatile("ld %1, 0(%2)\n" QREQ("%0", "%1", "%3") "addi %0, %0, 1\n"
                          : "=&r"(r), "=&r"(t) : "r"(mem), "r"((uint64_t)(1u << 30)) : "memory");
@@ -71,6 +72,7 @@ int main(void)
         __asm__ volatile("li %1, 100\n" QREQ("%0", "%1", "%3") QMAC("%0", "%2", "%2")
                          : "=&r"(r), "=&r"(t) : "r"(one), "r"((uint64_t)(1u << 30)));
         check("qreq then qmac rd", r, 58);
+#endif
     }
 
     rt_report("CHECKS", checks);

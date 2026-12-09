@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Run one whole Transformer block on CVW (Verilator)
-#   bash scripts/block_rtl.sh x2 x1 b1 b0
+#   bash scripts/block_rtl.sh x2 x1 b1 b0       (another output folder: OUT=results/cores)
 set -eu
 [ $# -ge 1 ] || { echo "usage: block_rtl.sh b0|b1|x1|x2 ..."; exit 1; }
 export WALLY=${WALLY:-$HOME/WM/cvw}
@@ -10,7 +10,8 @@ core=${CORE:-rv64imc_qx}
 sim=${WSIM:-wsim}
 root=$(cd "$(dirname "$0")/.." && pwd)
 cd "$root"
-mkdir -p results/block build
+out=${OUT:-results/block}
+mkdir -p "$out" build
 
 # Rebuild the simulator from the current RTL: file dates on this machine cannot be trusted to show what is old
 rm -rf "$WALLY/sim/verilator/wkdir/${core}_testbench"
@@ -25,9 +26,9 @@ for config in "$@"; do
     ( cd "$WALLY" && $sim "$core" "$elf" -s verilator ) > "build/block_${config}_rtl.log" 2>&1 || true
     # keep the program's output: from wsim's "Running 1 test" line to PASS or FAIL
     awk '/^Running 1 test/{f=1; next} f{print} f && /^(PASS|FAIL)$/{exit}' "build/block_${config}_rtl.log" \
-        > "results/block/rtl_$config.txt"
-    if grep -qx PASS "results/block/rtl_$config.txt"; then
-        echo "$config: PASS, $(grep BLOCK_CYCLES "results/block/rtl_$config.txt"), finished $(date '+%H:%M')"
+        > "$out/rtl_$config.txt"
+    if grep -qx PASS "$out/rtl_$config.txt"; then
+        echo "$config: PASS, $(grep BLOCK_CYCLES "$out/rtl_$config.txt"), finished $(date '+%H:%M')"
     else
         echo "$config: FAILED, see build/block_${config}_rtl.log"
         bad=1

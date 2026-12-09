@@ -1,8 +1,8 @@
 #!/usr/bin/env bash
 # Build and run the test of the banked cache memory with Verilator. It uses the CV-Wally copy that has the module,
-# ~/WM/cvw-cache (CACHE_WALLY for another place). WALLY is not used: a shell usually has it set to the main copy.
+# ~/WM/cvw_study (made by: bash scripts/setup_cvw.sh study ~/WM/cvw_study; CACHE_WALLY for another place). WALLY is not used: a shell usually has it set to the main copy.
 set -eu
-WALLY=${CACHE_WALLY:-$HOME/WM/cvw-cache}
+WALLY=${CACHE_WALLY:-$HOME/WM/cvw_study}
 [ -f "$WALLY/src/generic/mem/ram1p1rwbe_banked.sv" ] || { echo "$WALLY has no ram1p1rwbe_banked.sv: set CACHE_WALLY"; exit 1; }
 ROOT=$(cd "$(dirname "$0")/../.." && pwd)
 SRC=$ROOT/tests/rtl/ram_banked
