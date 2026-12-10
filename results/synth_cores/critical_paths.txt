@@ -1,0 +1,10 @@
+dc_base: slack -1.244 ns, from clk_r_REG12975_S39 to sram_byte[1].sramIP57
+dc_cvwdef: slack -1.208 ns, from clk_r_REG10422_S35 to clk_r_REG3572_S44
+dc_spm8: slack -1.326 ns, from clk_r_REG11668_S40 to clk_r_REG588_S17
+dc_x1: slack -1.358 ns, from clk_r_REG13010_S20 to depth_bank[3].width_slice[2].sramIP
+dc_x2: slack -1.348 ns, from clk_r_REG2191_S39 to clk_r_REG1103_S40
+ra_base: slack -1.450 ns, from dut/ifu/Spill.spill/CurrState_reg[0] to dut/ifu/bus.icache.icache/CacheWays[1]/ValidWay_reg
+ra_cvwdef: slack -1.600 ns, from dut/ifu/pcreg/q_reg[39] to dut/ifu/bus.icache.icache/CacheWays[3]/ValidWay_reg
+ra_spm8: slack -1.490 ns, from dut/ifu/pcreg/q_reg[19] to dut/ifu/bus.icache.icache/CacheWays[10]/ValidWay_reg
+ra_x1: slack -1.380 ns, from dut/ieu/c/RdWReg/q_reg[2] to dut/ifu/bus.icache.icache/CacheWays[7]/ValidWay_reg
+ra_x2: slack -1.560 ns, from dut/ifu/pcreg/q_reg[55] to dut/ifu/bus.icache.icache/vict.cacheLRU/CurrLRUReg/q_reg[14]

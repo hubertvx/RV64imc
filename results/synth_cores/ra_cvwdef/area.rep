@@ -1,0 +1,77 @@
+****************************************
+Report : area
+Design : wallypipelinedcorewrapper
+Version: U-2022.12-SP6
+Date   : Thu Dec 17 19:20:40 2026
+****************************************
+Information: Base Cell (com): cell ISOLANDX2_RVT, w=1672, h=1672 (npin=3) Information: Base Cell (seq): cell RDFFSRARX2_RVT, w=8512, h=1672 (npin=7)
+
+
+Number of ports:                          281
+Number of nets:                        118151
+Number of cells:                       102243
+Number of combinational cells:          87241
+Number of sequential cells:             15002
+Number of macros/black boxes:            1440
+Number of buf/inv:                      31799
+Number of references:                     112
+
+Combinational area:                 286019.25
+Buf/Inv area:                       135791.43
+Noncombinational area:               90947.21
+Macro/Black Box area:              6826834.15
+
+Total cell area:                   7203800.61
+
+Core Area:                       10301625
+Aspect Ratio:                      0.9797
+Utilization Ratio:                 0.1210
+
+The above information was reported from the logical library. The following are from the physical library:
+
+Total moveable cell area:        376966.5
+Total fixed cell area:          6826834.1
+Total physical cell area:       7203800.6
+Core area:                          0.000, 0.000, 3242.768, 3176.800
+
+
+Hierarchical area distribution
+------------------------------
+
+                                  Global cell area                  Local cell area
+                                  -------------------------------------------------------------
+Hierarchical cell                 Absolute      Percent  Combi-       Noncombi-    Black-
+                                  Total         Total    national     national     boxes         Design
+-----------------------------------------------------------------------------------------------------------------------------------------------------------------
+wallypipelinedcorewrapper           7203800.61    100.0    286019.25     90947.21    6826834.15  wallypipelinedcorewrapper
+-----------------------------------------------------------------------------------------------------------------------------------------------------------------
+Total                                                      286019.25     90947.21    6826834.15
+
+Area of detected synthetic parts
+--------------------------------
+  No DW parts to report!
+
+Estimated area of ungrouped synthetic parts
+-------------------------------------------
+                                        Estimated   Perc. of 
+ Module                 Implem.  Count       Area  cell area 
+-------------------------------------------------------------
+ DP_OP_120_13488_39150  str          1    2221.16       0.0% 
+ DP_OP_125_7902_36672   str          1     614.69       0.0% 
+ DP_OP_126_40545_36672  str          1    6399.31       0.1% 
+ DP_OP_14_42828_58214   str          1    3047.59       0.0% 
+ DW01_add               pparch      40   35624.31       0.5% 
+ DW01_ash               str         11     662.10       0.0% 
+ DW01_cmp2              pparch       7      86.76       0.0% 
+ DW01_cmp6              pparch      50    6639.62       0.1% 
+ DW01_sub               pparch       8    4926.19       0.1% 
+ DW_mult_uns            pparch       1   41669.30       0.6% 
+ DW_rash                str          2    4307.49       0.1% 
+-------------------------------------------------------------
+ Datapath Subtotal:                  4   12282.75       0.2% 
+ Total:                            123  106198.53       1.5% 
+
+Subtotal of datapath cell area: 12282.75  0.2%  (estimated)
+Total synthetic cell area:      106198.53  1.5%  (estimated)
+
+1

@@ -1,0 +1,12 @@
+design x2, configuration syn_sram_rv64imc_qx, tool dc, host ws24, Thu Dec 17 16:59:45 CST 2026
+0a9da2c996cab53d40b427a21f47157a  src/ieu/controller.sv
+74c955c7f6bc852e4d746f421a145ea9  src/ieu/regfile.sv
+898d752af63c6a6cdcb1828b4c2a6c2b  src/mdu/mdu.sv
+dac6417c7b0b511eb8431887f5fd65ca  src/wally/wallypipelinedcore.sv
+14b25a59350b79cea089c76e6dd326ea  src/generic/mem/ram1p1rwbe.sv
+1fcdeadb28eb8980f096dedf0ebc33a2  src/generic/mem/ram1p1rwe.sv
+32e21cd0e9119654187f1bd1b1a97662  src/mdu/xqmac.sv
+localparam DCACHE_NUMWAYS = 32'd16;
+localparam DCACHE_WAYSIZEINBYTES = 32'd4096;
+localparam DCACHE_LINELENINBITS = 32'd512;
+localparam logic DTIM_SUPPORTED = 0;
