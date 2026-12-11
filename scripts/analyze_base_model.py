@@ -85,7 +85,7 @@ def main():
     if args.csv:
         os.makedirs(os.path.dirname(args.csv) or ".", exist_ok=True)
         with open(args.csv, "w", newline="") as f:
-            w = csv.writer(f)
+            w = csv.writer(f, lineterminator="\n")
             w.writerow(["operator", "litert_op", "M", "N", "K", "count", "macs", "k_mult_of_8"])
             w.writerows(rows)
         print(f"\nWrote {args.csv}")

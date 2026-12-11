@@ -193,7 +193,7 @@ def main():
     os.makedirs(os.path.join(ROOT, "results"), exist_ok=True)
     path = os.path.join(ROOT, "results", f"{cfg}.csv")
     with open(path, "w", newline="") as f:
-        w = csv.DictWriter(f, fieldnames=cols)
+        w = csv.DictWriter(f, fieldnames=cols, lineterminator="\n")
         w.writeheader()
         w.writerows(rows)
 
@@ -201,7 +201,7 @@ def main():
     total_instr = sum(o["gemm"] + o["requant"] for o in ops.values())
     op_path = os.path.join(ROOT, "results", f"{cfg}_operators.csv")
     with open(op_path, "w", newline="") as f:
-        w = csv.writer(f)
+        w = csv.writer(f, lineterminator="\n")
         w.writerow(["config", "operator", "layers", "macs", "mac_share", "gemm_instret", "requant_instret",
                     "total_instret", "instret_share", "instr_per_mac"])
         for name, o in ops.items():
