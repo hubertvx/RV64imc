@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 """
 Collect the logs of a memory experiment into a CSV file and print the table.
-  cache_table.py                                          results/cache/ -> results/cache_sweep.csv
   cache_table.py results/spm results/spm.csv d64:x2       the reference point for the "vs" column is point:kernel
+Used by scripts/spm_experiment.sh.
 Log files are named <point>_<kernel>.txt.
 """
 import csv

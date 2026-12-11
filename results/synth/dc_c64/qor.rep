@@ -1,0 +1,92 @@
+ 
+****************************************
+Report : qor
+Design : wallypipelinedcorewrapper
+Version: X-2025.06
+Date   : Thu Dec 17 04:37:10 2026
+****************************************
+
+
+  Timing Path Group 'clk'
+  -----------------------------------
+  Levels of Logic:          50.000000
+  Critical Path Length:      2.227092
+  Critical Path Slack:      -1.253657
+  Critical Path Clk Period:  1.000000
+  Total Negative Slack: -31428.705078
+  No. of Violating Paths:
+                         37853.000000
+  Worst Hold Violation:      0.000000
+  Total Hold Violation:      0.000000
+  No. of Hold Violations:    0.000000
+  -----------------------------------
+
+
+  Cell Count
+  -----------------------------------
+  Hierarchical Cell Count:          0
+  Hierarchical Port Count:          0
+  Leaf Cell Count:             199082
+  Buf/Inv Cell Count:           81468
+  Buf Cell Count:               34621
+  Inv Cell Count:               46847
+  CT Buf/Inv Cell Count:            0
+  Combinational Cell Count:    182272
+  Sequential Cell Count:        16810
+  Macro Count:                      0
+  -----------------------------------
+
+
+  Area
+  -----------------------------------
+  Combinational Area:   487537.651560
+  Noncombinational Area:
+                        101019.700861
+  Buf/Inv Area:         213971.966237
+  Total Buffer Area:    122302.225535
+  Total Inverter Area:   91669.740702
+  Macro/Black Box Area:
+                      10393208.507812
+  Net Area:                  0.000000
+  Net XLength        :
+                      12822427.000000
+  Net YLength        :
+                      10097038.000000
+  -----------------------------------
+  Cell Area:          10981765.860233
+  Design Area:        10981765.860233
+  Net Length        : 22919464.000000
+
+
+  Design Rules
+  -----------------------------------
+  Total Number of Nets:        217743
+  Nets With Violations:           619
+  Max Trans Violations:           186
+  Max Cap Violations:             494
+  Max Fanout Violations:            1
+  -----------------------------------
+
+
+  Hostname: ws24
+
+  Compile CPU Statistics
+  -----------------------------------------
+  Resource Sharing:                0.000000
+  Logic Optimization:              0.000000
+  Mapping Optimization:            3428.556641
+  -----------------------------------------
+  Overall Compile Time:            4072.631836
+  Overall Compile Wall Clock Time: 4123.348145
+
+  --------------------------------------------------------------------
+
+  Design  WNS: 1.253657  TNS: 31428.705078  Number of Violating Paths: 37853
+
+
+  Design (Hold)  WNS: 0.000000  TNS: 0.000000  Number of Violating Paths: 0
+
+  --------------------------------------------------------------------
+
+
+1
