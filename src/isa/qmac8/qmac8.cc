@@ -1,29 +1,30 @@
 // qmac8 - a custom RISC-V instruction, implemented as a Spike extension
 
-//   qmac8 rd, rs1, rs2        "packed multiply-accumulate of 8 int8 pairs"
+//   qmac8 rd, rs1, rs2        "packed dot product of 8 int8 pairs"
 
 //   rs1 and rs2 are 64-bit registers. Each holds eight signed 8-bit values ("lanes"); lane 0 is the lowest
 //   byte. The instruction multiplies lane i of rs1 with lane i of rs2 (never across lanes), adds the eight
-//   products, and adds that sum to rd:
+//   products, and writes that sum (sign-extended to 64 bits) to rd:
 
-//       rd = rd + rs1.lane0 * rs2.lane0 + rs1.lane1 * rs2.lane1 + ... + rs1.lane7 * rs2.lane7
+//       rd = rs1.lane0 * rs2.lane0 + rs1.lane1 * rs2.lane1 + ... + rs1.lane7 * rs2.lane7
 
-//   Example: rs1 = bytes 1,2,3,4,5,6,7,8   rs2 = bytes 1,1,1,1,1,1,1,1   rd = 100   ->   rd = 100 + 36 = 136
+//   Example: rs1 = bytes 1,2,3,4,5,6,7,8   rs2 = bytes 1,1,1,1,1,1,1,1   ->   rd = 36
 
-//   rd is both an input (the running sum) and the output, so a dot product over K elements is K/8 of these
-//   instructions in a row. The add is a normal 64-bit wrap-around add, like ADD.
+//   rd is only an output: the old value of rd is not read, so the instruction needs just the two read ports a
+//   RISC-V register file has. A dot product over K elements is K/8 of these instructions, each followed by an ordinary
+//   ADD into the running sum.
 
 // WHY IT EXISTS
 //   The baseline kernel needs about 7 instructions per multiply-accumulate (2 byte loads, 1 multiply, 1 add,
-//   2 pointer increments, 1 branch). This instruction does 8 of them at once, fed by one 64-bit load per
-//   operand. See results/b0.csv for the measurements that motivated it.
+//   2 pointer increments, 1 branch). This instruction does the 8 multiplications and the 7 additions inside them at once,
+//   fed by one 64-bit load per operand; one ADD per instruction keeps the running sum. See results/b0.csv for the measurements that motivated it.
 
 // ENCODING (32 bits, standard R-type format, in the "custom-0" opcode space reserved for custom instructions)
 
 //   An instruction word w is a qmac8 if (w & MASK) == MATCH, with MATCH = 0x0000000b and MASK = 0xfe00707f
 //   (the mask covers funct7, funct3 and the opcode; rd, rs1 and rs2 are free).
 //   In C the compiler does not know the name, so tests use the generic assembler directive:
-//       __asm__(".insn r 0x0b, 0, 0, %0, %1, %2" : "+r"(acc) : "r"(a), "r"(b));
+//       __asm__(".insn r 0x0b, 0, 0, %0, %1, %2" : "=r"(sum) : "r"(a), "r"(b));
 
 
 #include "extension.h"   // extension_t, REGISTER_EXTENSION
@@ -72,7 +73,7 @@ reg_t qmac8_exec(processor_t *p, insn_t insn, reg_t pc, bool logged)
     int64_t y = (int8_t)(b >> (8 * i));
     sum += (reg_t)(x * y);               // unsigned arithmetic: wraps around like the hardware ADD would
   }
-  reg_t result = s->XPR[insn.rd()] + sum;   // rd is read as well as written
+  reg_t result = sum;                       // rd is only written; its old value is not used
 
   if (logged)
     s->log_reg_write[insn.rd() << 4] = {result, 0};   // what --log-commits prints as "x11 0x..."

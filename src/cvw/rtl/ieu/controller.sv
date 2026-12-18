@@ -71,7 +71,6 @@ module controller import cvw::*;  #(parameter cvw_t P) (
   output logic        IFUPrefetchE,            // instruction prefetch
   output logic        LSUPrefetchM,            // data prefetch
   output logic [1:0]  ForwardAE, ForwardBE,    // Select signals for forwarding multiplexers
-  output logic [1:0]  ForwardCE,               // Xqmac: forwarding select for the third operand (old rd)
   output logic        QmacE, QreqE,            // Xqmac: qmac8 or qreq is in Execute
   // Memory stage control signals
   input  logic        StallM, FlushM,          // Stall, flush Memory stage
@@ -478,7 +477,6 @@ module controller import cvw::*;  #(parameter cvw_t P) (
   always_comb begin
     ForwardAE = 2'b00;
     ForwardBE = 2'b00;
-    ForwardCE = 2'b00;
     if (Rs1E != 5'b0)
       if      ((Rs1E == RdM) & RegWriteM) ForwardAE = 2'b10;
       else if ((Rs1E == RdW) & RegWriteW) ForwardAE = 2'b01;
@@ -486,17 +484,11 @@ module controller import cvw::*;  #(parameter cvw_t P) (
     if (Rs2E != 5'b0)
       if      ((Rs2E == RdM) & RegWriteM) ForwardBE = 2'b10;
       else if ((Rs2E == RdW) & RegWriteW) ForwardBE = 2'b01;
-
-    // Xqmac: the third source of qmac8 is its own destination register
-    if (RdE != 5'b0)
-      if      ((RdE == RdM) & RegWriteM) ForwardCE = 2'b10;
-      else if ((RdE == RdW) & RegWriteW) ForwardCE = 2'b01;
   end
 
   // Stall on dependent operations that finish in Mem Stage and can't bypass in time
   // Structural hazard causes stall if any of these events occur
-  // Xqmac: qmac8 also reads rd, so its rd takes part in the load-use, CSR and multiply stalls
-  assign MatchDE = ((Rs1D == RdE) | (Rs2D == RdE) | (QmacD & (RdD == RdE))) & (RdE != 5'b0); // Decode-stage instruction source depends on result from execute stage instruction
+  assign MatchDE = ((Rs1D == RdE) | (Rs2D == RdE)) & (RdE != 5'b0); // Decode-stage instruction source depends on result from execute stage instruction
   assign LoadStallD = (MemReadE | SCE) & MatchDE;
   assign StoreStallD = MemRWD[1] & MemRWE[0];   // Store or AMO followed by load or AMO
   assign CSRRdStallD = CSRReadE & MatchDE;

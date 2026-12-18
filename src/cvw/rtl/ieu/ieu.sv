@@ -44,7 +44,6 @@ module ieu import cvw::*;  #(parameter cvw_t P) (
   output logic              IntDivE, W64E,                    // Integer divide, RV64 W-type instruction
   output logic [2:0]        Funct3E,                          // Funct3 instruction field
   output logic [P.XLEN-1:0] ForwardedSrcAE, ForwardedSrcBE,   // ALU src inputs before the mux choosing between them and PCE to put in srcA/B
-  output logic [P.XLEN-1:0] ForwardedSrcCE,                   // Xqmac: third operand (old rd)
   output logic              QmacE, QreqE,                     // Xqmac: qmac8 or qreq is in Execute
   output logic [4:0]        RdE,                              // Destination register
   output logic              MDUActiveE,                       // Mul/Div instruction being executed
@@ -103,7 +102,6 @@ module ieu import cvw::*;  #(parameter cvw_t P) (
   logic [4:0] Rs1D, Rs2D;
   logic [4:0] Rs2E;                                           // Source registers
   logic [1:0] ForwardAE, ForwardBE;                           // Select signals for forwarding multiplexers
-  logic [1:0] ForwardCE;                                      // Xqmac: the same for the third operand
   logic       RegWriteW;                                      // Register will be written in Writeback stage
   logic       BranchSignedE;                                  // Branch does signed comparison on operands
   logic       BMUActiveE;                                     // Bit manipulation instruction being executed
@@ -117,7 +115,7 @@ module ieu import cvw::*;  #(parameter cvw_t P) (
     .PCSrcE, .ALUSrcAE, .ALUSrcBE, .ALUResultSrcE, .ALUSelectE,
     .Funct3E, .Funct7E, .IntDivE, .W64E, .UW64E, .SubArithE, .BranchD, .BranchE, .JumpD, .JumpE,
     .BranchSignedE, .BSelectE, .ZBBSelectE, .BALUControlE, .BMUActiveE, .CZeroE, .MDUActiveE,
-    .FCvtIntE, .ForwardAE, .ForwardBE, .ForwardCE, .QmacE, .QreqE, .CMOpM, .IFUPrefetchE, .LSUPrefetchM,
+    .FCvtIntE, .ForwardAE, .ForwardBE, .QmacE, .QreqE, .CMOpM, .IFUPrefetchE, .LSUPrefetchM,
     .StallM, .FlushM, .MemRWE, .MemRWM, .CSRReadM, .CSRWriteM, .PrivilegedM, .AtomicM, .Funct3M,
     .FlushDCacheM, .InstrValidM, .InstrValidE, .InstrValidD, .FWriteIntM,
     .StallW, .FlushW, .RegWriteW, .IntDivW, .ResultSrcW, .CSRWriteFenceM, .InvalidateICacheM,
@@ -126,7 +124,7 @@ module ieu import cvw::*;  #(parameter cvw_t P) (
   datapath #(P) dp(
     .clk, .reset, .ImmSrcD, .InstrD, .Rs1D, .Rs2D, .Rs2E, .StallE, .FlushE, .ForwardAE, .ForwardBE, .W64E, .UW64E, .SubArithE,
     .Funct3E, .Funct7E, .ALUSrcAE, .ALUSrcBE, .ALUResultSrcE, .ALUSelectE, .JumpE, .BranchSignedE,
-    .PCE, .PCLinkE, .FlagsE, .IEUAdrE, .ForwardedSrcAE, .ForwardedSrcBE, .ForwardCE, .ForwardedSrcCE, .BSelectE, .ZBBSelectE, .BALUControlE, .BMUActiveE, .CZeroE,
+    .PCE, .PCLinkE, .FlagsE, .IEUAdrE, .ForwardedSrcAE, .ForwardedSrcBE, .BSelectE, .ZBBSelectE, .BALUControlE, .BMUActiveE, .CZeroE,
     .StallM, .FlushM, .FWriteIntM, .FIntResM, .SrcAM, .WriteDataM, .FCvtIntW,
     .StallW, .FlushW, .RegWriteW, .IntDivW, .SquashSCW, .ResultSrcW, .ReadDataW, .FCvtIntResW,
     .CSRReadValW, .MDUResultW, .FIntDivResultW, .RdW);

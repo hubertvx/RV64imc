@@ -67,15 +67,17 @@ int main(void)
     rt_report("MISMATCH", bad);
 
 #ifdef HAS_QMAC8
-    /* qmac8 latency and throughput: 64 into one register (each waits for the previous one) against 64 spread
-       over two registers. The second pass is measured, with the code already in the I-cache. */
+    /* qmac8 latency and throughput: 64 where each one reads the result of the one before (as rs1), against 64 that read
+       only the constant operand and write two registers in turn. The second pass is measured, with the code already
+       in the I-cache. */
     uint64_t ones = 0x0101010101010101ULL, s0 = 0, s1 = 0, t0, t1, t2;
     for (int rep = 0; rep < 2; rep++) {
-        s0 = s1 = 0;
+        s0 = ones;                    /* the sum of its 8 lanes is 8, and of the lanes of 8 it is 8 again */
+        s1 = 0;
         /* aligned, so no 4-byte instruction straddles a cache line and adds fetch stalls */
         __asm__ volatile(".balign 64\n"
                          "csrr %0, mcycle\n"
-                         ".rept 64\n .insn r 0x0b, 0, 0, %3, %4, %4\n .endr\n"
+                         ".rept 64\n .insn r 0x0b, 0, 0, %3, %3, %4\n .endr\n"
                          "csrr %1, mcycle\n"
                          ".rept 32\n .insn r 0x0b, 0, 0, %3, %4, %4\n .insn r 0x0b, 0, 0, %5, %4, %4\n .endr\n"
                          "csrr %2, mcycle\n"
@@ -83,7 +85,7 @@ int main(void)
     }
     rt_report("QMAC8_DEPENDENT_64_CYCLES", t1 - t0);
     rt_report("QMAC8_INDEPENDENT_64_CYCLES", t2 - t1);
-    bad += (s0 != 96 * 8) + (s1 != 32 * 8);
+    bad += (s0 != 8) + (s1 != 8);
 #endif
     rt_puts(bad ? "FAIL\n" : "PASS\n");
     return bad != 0;

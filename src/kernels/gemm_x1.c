@@ -17,10 +17,10 @@ void gemm_s8(const int8_t *x, const int8_t *w, const int32_t *bias,
         for (int n = 0; n < N; n++) {
             const int8_t *wr = w + n * K;
 
-            // qmac8 adds into a 64-bit register: start from the bias, sign-extended 
+            // qmac8 returns the sum of 8 products; an add keeps the running sum, which starts from the bias (sign-extended)
             uint64_t sum = (uint64_t)(int64_t)bias[n];
             for (int k = 0; k < K; k += 8)
-                sum = qmac8(sum, load_int8x8(xr + k), load_int8x8(wr + k));
+                sum += qmac8(load_int8x8(xr + k), load_int8x8(wr + k));
 
         //    the true sum always fits in 32 bits
             acc[m * N + n] = (int32_t)sum;

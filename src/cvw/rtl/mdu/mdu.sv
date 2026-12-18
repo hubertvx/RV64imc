@@ -32,7 +32,6 @@ module mdu import cvw::*;  #(parameter cvw_t P) (
   input  logic              StallM, StallW,
   input  logic              FlushE, FlushM, FlushW,
   input  logic [P.XLEN-1:0] ForwardedSrcAE, ForwardedSrcBE, // inputs A and B from IEU forwarding mux output
-  input  logic [P.XLEN-1:0] ForwardedSrcCE,                 // Xqmac: old value of rd
   input  logic              QmacE, QreqE,                   // Xqmac: qmac8 or qreq is in Execute
   input  logic [2:0]        Funct3E, Funct3M,               // type of MDU operation
   input  logic              IntDivE, W64E,                  // Integer division/remainder, and W-type instructions
@@ -59,7 +58,7 @@ module mdu import cvw::*;  #(parameter cvw_t P) (
 
   // Xqmac execution unit (RV64 only)
   xqmac xqmac(.clk, .reset, .StallM, .FlushM, .QmacE, .QreqE, .A(ForwardedSrcAE), .B(ForwardedSrcBE),
-    .C(ForwardedSrcCE), .ProdM(ProdM[63:0]), .QmacM, .QreqM, .XqResultM);
+    .ProdM(ProdM[63:0]), .QmacM, .QreqM, .XqResultM);
 
   // Divider
   // Start a divide when a new division instruction is received and the divider isn't already busy or finishing
