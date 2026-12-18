@@ -10,6 +10,10 @@ cd "$root"
 base=${BASE_WALLY:-$HOME/WM/cvw_base}
 x1=${X1_WALLY:-$HOME/WM/cvw_x1}
 x2=${X2_WALLY:-$HOME/WM/cvw_x2}
+# qmac8 does not read rd any more: a tree made before 21 Dec still has the third register read port (ForwardCE) and must be rebuilt
+for t in "$x1" "$x2"; do
+    ! grep -rq ForwardCE "$t/src" || { echo "$t has the old RTL with a third register read port: rebuild it with scripts/setup_cvw.sh"; exit 1; }
+done
 export OUT=results/cores
 mkdir -p "$OUT"
 WALLY=$x1 bash scripts/block_rtl.sh x1

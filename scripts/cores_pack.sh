@@ -1,9 +1,8 @@
 #!/usr/bin/env bash
 # Make the three archives the EE workstation needs for scripts/cores_synth_ws.sh. Run on the Mac:
 #   bash scripts/cores_pack.sh
-#   cache_designs2.tar.gz  the cache memories and configurations of the cache study: the six 4-way and 8-way designs, the
-#                          scratchpad core (32 KB 8-way cache + 32 KB scratchpad) and the data cache of CV-Wally's own
-#                          rv64gc configuration (16 KB, 4-way, 64-byte lines)
+#   cache_designs2.tar.gz  the cache memories and configurations of the cache study: the six 4-way and 8-way designs and
+#                          the data cache of CV-Wally's own rv64gc configuration (16 KB, 4-way, 64-byte lines)
 #   rtl_x1.tar.gz          the RTL of the core with qmac8 only         (tree of setup_cvw.sh qmac8)
 #   rtl_x2.tar.gz          the RTL of the core with qmac8 and qreq     (tree of setup_cvw.sh extended)
 # The archives hold files at the paths they have in CV-Wally and are unpacked over a copy of a prepared setup.
@@ -12,12 +11,15 @@ root=$(cd "$(dirname "$0")/.." && pwd)
 x1tree=${X1_WALLY:-$HOME/WM/cvw_x1}         # bash scripts/setup_cvw.sh qmac8 ~/WM/cvw_x1
 x2tree=${X2_WALLY:-$HOME/WM/cvw_x2}         # bash scripts/setup_cvw.sh extended ~/WM/cvw_x2
 cache=${CACHE_WALLY:-$HOME/WM/cvw_study}     # the tree with the cache memories and configurations (setup_cvw.sh study)
+for t in "$x1tree" "$x2tree" "$cache"; do
+    ! grep -rq ForwardCE "$t/src" || { echo "$t has the old RTL with a third register read port: rebuild it with scripts/setup_cvw.sh"; exit 1; }
+done
 out=$root/build/cores_pack
 rm -rf "$out"; mkdir -p "$out/cache" "$out/x1" "$out/x2" "$out/scratch/config"
 
 # 1. cache designs: the files of the earlier pack ...
 ( cd "$cache" && tar -cf - src/generic/mem/ram1p1rwbe.sv src/generic/mem/ram1p1rwe.sv src/generic/mem/ram1p1rwbe_banked.sv \
-    config/derivlist.txt $(for c in c64 c128 c256 c64w8 c128w8 c256w8 spm8; do echo config/rv64imc_qx_$c; done) ) | tar -xf - -C "$out/cache"
+    config/derivlist.txt $(for c in c64 c128 c256 c64w8 c128w8 c256w8; do echo config/rv64imc_qx_$c; done) ) | tar -xf - -C "$out/cache"
 # ... and the configuration of CV-Wally's own data cache, made the same way as for the simulation (scripts/rtl_config.py)
 cp -R "$cache/config/rv64gc" "$out/scratch/config/"
 python3 "$root/scripts/rtl_config.py" "$out/scratch" rv64imc_qx_s16w4l64 "DCACHE_NUMWAYS=32'd4" "DCACHE_WAYSIZEINBYTES=32'd4096" "DCACHE_LINELENINBITS=32'd512" > /dev/null

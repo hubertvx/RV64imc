@@ -2,8 +2,8 @@
 """Collect area and clock period from the synthesis reports of one folder into summary.csv, and the worst path of each run
 into critical_paths.txt.
 
-python3 scripts/synth_summary.py                    results/synth        (the first batch: 4-way and 8-way caches, scratchpad)
-python3 scripts/synth_summary.py results/synth_cores   (baseline, qmac8-only and extended core, CV-Wally's cache, scratchpad)
+python3 scripts/synth_summary.py                    results/synth        (the first batch: 4-way and 8-way caches)
+python3 scripts/synth_summary.py results/synth_cores   (baseline, qmac8-only and extended core, CV-Wally's cache)
 
 Each run is a folder with area.rep, qor.rep and timing.rep. The maximum clock is 1 ns minus the worst slack, because
 every run is constrained to 1 ns.

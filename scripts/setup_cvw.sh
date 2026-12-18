@@ -15,7 +15,7 @@ esac
 
 root=$(cd "$(dirname "$0")/.." && pwd)
 patches=$root/src/cvw
-for f in 01_core.patch 02a_qmac8.patch 02b_qreq.patch 03_cache_study.patch 04_scratchpad.patch; do
+for f in 01_core.patch 02a_qmac8.patch 02b_qreq.patch 03_cache_study.patch; do
     [ -f "$patches/$f" ] || { echo "missing $patches/$f"; exit 1; }
 done
 command -v git > /dev/null || { echo "git is not installed"; exit 1; }
@@ -28,7 +28,7 @@ dest=$(pwd)
 git checkout --quiet "$commit"
 
 # baseline = patch 1;  qmac8 = 1 + 2a (X1 core);  extended = 1 + 2a + 2b (X2 core);
-# study = extended + 3 (cache memories and configurations for the cache study) + 4 (scratchpad)
+# study = extended + 3 (cache memories and configurations for the cache study)
 # Patch 1 is the default cache of the core: 64 KB instruction and data cache, 16-way, 64-byte lines.
 git apply --whitespace=nowarn "$patches/01_core.patch"
 if [ "$core" != baseline ]; then
@@ -39,7 +39,6 @@ if [ "$core" = extended ] || [ "$core" = study ]; then
 fi
 if [ "$core" = study ]; then
     git apply --whitespace=nowarn "$patches/03_cache_study.patch"
-    git apply --whitespace=nowarn "$patches/04_scratchpad.patch"
 fi
 
 # the SRAM configurations used for synthesis are generated from config/derivlist.txt

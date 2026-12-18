@@ -6,8 +6,9 @@
 #   X2        on the extended core        ($X2_WALLY,   default ~/WM/cvw_x2)     bash scripts/setup_cvw.sh extended ~/WM/cvw_x2
 #   bash scripts/cores_run.sh
 # First the tests of each core (the script stops at the first failure), then the layer and microbenchmark runs.
-# Output: results/cores/ and a table that compares the cycles with the runs of 16 Dec, which used the same three cores
-# and the same cache.
+# Output: results/cores/ and a table that compares the cycles with the runs of 16 Dec, which used the same cores and
+# the same cache. B0 and B1 must say "same"; X1 and X2 say "DIFFERENT" after the change that removed the third register
+# read port of qmac8 (the numbers of 16 Dec belong to the old qmac8).
 set -eu
 root=$(cd "$(dirname "$0")/.." && pwd)
 cd "$root"
@@ -21,6 +22,10 @@ export JOBS=${JOBS:-8}
 [ -d "$base/src" ] && [ ! -e "$base/src/mdu/xqmac.sv" ]                         || { echo "$base is not a baseline core"; exit 1; }
 [ -e "$x1/src/mdu/xqmac.sv" ] && ! grep -rqi qreq "$x1/src"                     || { echo "$x1 is not a qmac8-only core"; exit 1; }
 [ -e "$x2/src/mdu/xqmac.sv" ] && grep -q QreqD "$x2/src/ieu/controller.sv"      || { echo "$x2 is not the extended core"; exit 1; }
+# qmac8 does not read rd any more: a tree made before 21 Dec still has the third register read port (ForwardCE) and must be rebuilt
+for t in "$x1" "$x2"; do
+    ! grep -rq ForwardCE "$t/src" || { echo "$t has the old RTL with a third register read port: rebuild it with scripts/setup_cvw.sh"; exit 1; }
+done
 for t in "$base" "$x1" "$x2"; do
     grep -q "DCACHE_NUMWAYS = 32'd16;" "$t/config/rv64imc_qx/config.vh" \
         && grep -q "DCACHE_WAYSIZEINBYTES = 32'd4096;" "$t/config/rv64imc_qx/config.vh" \
