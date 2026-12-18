@@ -26,35 +26,36 @@ int main(void)
 
     for (int rep = 0; rep < 4; rep++)
     {
-        /* load immediately before qmac8 that accumulates into the loaded register */
-        __asm__ volatile("ld %0, 0(%1)\n" QMAC("%0", "%2", "%2") : "=&r"(r) : "r"(mem), "r"(one) : "memory");
-        check("load then qmac rd", r, 1008);
-
         /* load immediately before qmac8 that reads the loaded value as rs1: bytes of 1000 are -24 and 3 */
-        __asm__ volatile("li %0, 5\n ld %1, 0(%2)\n" QMAC("%0", "%1", "%3")
+        __asm__ volatile("ld %1, 0(%2)\n" QMAC("%0", "%1", "%3")
                          : "=&r"(r), "=&r"(t) : "r"(mem), "r"(one) : "memory");
-        check("load then qmac rs1", r, (uint64_t)(int64_t)(5 - 24 + 3));
+        check("load then qmac rs1", r, (uint64_t)(int64_t)(-24 + 3));
 
-        /* mul result used as the accumulator by the next instruction */
-        __asm__ volatile("li %0, 7\n mul %0, %0, %0\n" QMAC("%0", "%1", "%1") : "=&r"(r) : "r"(one));
-        check("mul then qmac rd", r, 57);
+        /* mul result used as rs1 by the next instruction */
+        __asm__ volatile("li %0, 7\n mul %0, %0, %0\n" QMAC("%0", "%0", "%1") : "=&r"(r) : "r"(one));
+        check("mul then qmac rs1", r, 49);
 
-        /* four back-to-back accumulations into the same register */
-        __asm__ volatile("li %0, 0\n" QMAC("%0", "%1", "%1") QMAC("%0", "%1", "%1")
-                             QMAC("%0", "%1", "%1") QMAC("%0", "%1", "%1") : "=&r"(r) : "r"(one));
-        check("qmac x4 same rd", r, 32);
+        /* the result of a qmac8 is the rs1 of the next one */
+        __asm__ volatile(QMAC("%0", "%1", "%1") QMAC("%0", "%0", "%1") : "=&r"(r) : "r"(one));
+        check("qmac then qmac rs1", r, 8);
 
-        /* producer two instructions earlier */
+        /* the kernel's pattern: four qmac8, each followed by an add into the running sum */
+        __asm__ volatile("li %0, 0\n" QMAC("%1", "%2", "%2") "add %0, %0, %1\n" QMAC("%1", "%2", "%2") "add %0, %0, %1\n"
+                         QMAC("%1", "%2", "%2") "add %0, %0, %1\n" QMAC("%1", "%2", "%2") "add %0, %0, %1\n"
+                         : "=&r"(r), "=&r"(t) : "r"(one));
+        check("qmac, add x4", r, 32);
+
+        /* the old value of rd is not used */
         __asm__ volatile("li %0, 100\n nop\n" QMAC("%0", "%1", "%1") : "=&r"(r) : "r"(one));
-        check("li, nop, qmac", r, 108);
+        check("li rd, nop, qmac: old rd ignored", r, 8);
 
         /* result used immediately by add, branch and store */
-        __asm__ volatile("li %0, 0\n" QMAC("%0", "%1", "%1") "addi %0, %0, 1\n" : "=&r"(r) : "r"(one));
+        __asm__ volatile(QMAC("%0", "%1", "%1") "addi %0, %0, 1\n" : "=&r"(r) : "r"(one));
         check("qmac then addi", r, 9);
-        __asm__ volatile("li %0, 0\n li %1, 8\n" QMAC("%0", "%2", "%2") "beq %0, %1, 1f\n li %0, -1\n 1:\n"
+        __asm__ volatile("li %1, 8\n" QMAC("%0", "%2", "%2") "beq %0, %1, 1f\n li %0, -1\n 1:\n"
                          : "=&r"(r), "=&r"(t) : "r"(one));
         check("qmac then branch", r, 8);
-        __asm__ volatile("li %0, 0\n" QMAC("%0", "%1", "%1") "sd %0, 8(%2)\n" : "=&r"(r) : "r"(one), "r"(mem)
+        __asm__ volatile(QMAC("%0", "%1", "%1") "sd %0, 8(%2)\n" : "=&r"(r) : "r"(one), "r"(mem)
                          : "memory");
         check("qmac then store", mem[1], 8);
 
@@ -68,10 +69,10 @@ int main(void)
                          : "=&r"(r), "=&r"(t) : "r"(mem), "r"((uint64_t)(1u << 30)) : "memory");
         check("load, qreq, addi", r, 128);
 
-        /* qreq result as the accumulator of a qmac8 immediately after it */
-        __asm__ volatile("li %1, 100\n" QREQ("%0", "%1", "%3") QMAC("%0", "%2", "%2")
+        /* qreq result as the rs1 of a qmac8 immediately after it: 100 * 0.5 = 50, lane 0 times 1 */
+        __asm__ volatile("li %1, 100\n" QREQ("%0", "%1", "%3") QMAC("%0", "%0", "%2")
                          : "=&r"(r), "=&r"(t) : "r"(one), "r"((uint64_t)(1u << 30)));
-        check("qreq then qmac rd", r, 58);
+        check("qreq then qmac rs1", r, 50);
 #endif
     }
 
