@@ -76,7 +76,6 @@ Design Compiler (DC). Each version runs on the smallest core that has its instru
 | [DESIGN.md](DESIGN.md) | the hardware, why it is built this way, the measured design space |
 | [EXPERIMENTS.md](EXPERIMENTS.md) | every experiment: command, output, result |
 | [REPRODUCE.md](REPRODUCE.md) | from an empty machine to every result, including the workstation synthesis |
-| [AI_USAGE.md](AI_USAGE.md) | what the AI assistant did |
 | [src/cvw/](src/cvw/) | patches on CV-Wally commit `80368f45c`: core, `qmac8`, `qreq`, cache study |
 | [results/](results/) | `cache16/` (RTL cycles, 16 KB), `cores/` (64 KB), `cache_block/` (larger data caches), `synth_cores/` (area and clock) |
 
@@ -122,7 +121,6 @@ src/cvw/       01_core ... 03_cache_study patches, rtl/                         
 scripts/       setup_cvw.sh, cores_run.sh, micro16.sh, cache16.sh, cache16_more.sh,
                cache_block.sh, cores_block.sh                                          RTL runs
                cores_pack.sh, cores_synth_ws.sh, ws_collect.sh, synth_summary.py       synthesis
-report/                                                                                report
 tools/         instr_mix.c                                                             classifies Spike's instruction trace
 results/       b0*.csv, b1*.csv, x1*.csv, x2*.csv, comparison.md, deit_tiny_macs.csv   reference measurements
 ```
