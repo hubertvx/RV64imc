@@ -248,6 +248,10 @@ make sramndm
 ```
 
 Repeat with `~/cvw_ra_x`. The SRAM library is good when its log shows `Workspace check succeeded!`.
+
+`setup_cvw.sh` alone is not enough for synthesis. `No rule to make target 'stdcellndm'` means a tree does not have the
+section 5 changes (5. Run an example with RTL Architect in Workstation_EDA_Tutorial); `an RTL Architect setup has no SRAM NDM library` means its libraries are not built.
+
 (`scripts/synth_package.py` automates section 4 for a committed tree, as we did for our first packages; it was not used on
 trees made by `setup_cvw.sh`.)
 
@@ -260,7 +264,8 @@ bash scripts/cores_pack.sh
 scp -P 11922 build/cache_designs2.tar.gz build/rtl_x1.tar.gz build/rtl_x2.tar.gz scripts/cores_synth_ws.sh scripts/ws_collect.sh <account>@bigbird.ee.nthu.edu.tw:
 ```
 
-On the workstation (`ssh -p 11922 <account>@bigbird.ee.nthu.edu.tw`, then `ssh ws24`; the shell is tcsh), check first:
+On the workstation (`ssh -p 11922 <account>@bigbird.ee.nthu.edu.tw`, then `ssh ws24`; the shell is tcsh), run the script
+from your home folder (`cd ~`). Check first:
 
 ```bash
 bash cores_synth_ws.sh check
