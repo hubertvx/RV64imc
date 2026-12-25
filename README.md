@@ -1,12 +1,13 @@
 # RV64IMC quantized-NN acceleration
 
-This project measures how much a small custom RISC-V instruction reduces the instruction count of an
-INT8-quantized transformer (DeiT-Tiny) running bare-metal on an RV64IMC core.
+This project measures how much two small custom RISC-V instructions speed up an INT8-quantized transformer
+(DeiT-Tiny) running bare-metal on an RV64IMC core: first by instruction counts on Spike, then by cycles, area and clock
+on the CV-Wally RTL. See the [final results](#final-results-cv-wally-rtl-and-synthesis) below. **To run the project, follow [REPRODUCE.md](REPRODUCE.md).**
 
 * **Workload:** the 50 weight layers of DeiT-Tiny:
   1,074,851,328 MACs = 85.7% of the model's 1,253,683,200 MACs. INT8 weights and activations (W8A8).
 * **Custom instructions** (extension `Xqmac`): `qmac8 rd, rs1, rs2` multiplies 8 pairs of int8 values packed in two
-  64-bit registers and adds the sum to `rd`. `qreq rd, rs1, rs2` turns one int32 accumulator into an int8 output
+  64-bit registers and writes the sum to `rd` (a normal `add` accumulates it). `qreq rd, rs1, rs2` turns one int32 accumulator into an int8 output
   (multiplier, rounding shift and clamp in one instruction). Both are plug-ins (extensions) for the Spike simulator.
 * **Configurations:**
 
@@ -16,24 +17,23 @@ INT8-quantized transformer (DeiT-Tiny) running bare-metal on an RV64IMC core.
   | **B1** | B0 with one software optimization: the K loop unrolled by 8 | none |
   | **X1** | B0's loops with `qmac8` in the inner loop | `qmac8` |
   | **X2** | X1 plus `qreq` for requantization | `qmac8`, `qreq` |
-* **Metric:** retired instructions on Spike (ISA level)
+* **Metrics:** retired instructions on Spike (ISA level); cycles, CPI, area and clock on CV-Wally (see the final results)
 
-## Results (reference only)
+## Instruction counts (Spike)
 
-Produced on: **Ubuntu 26.04.1 LTS, x86_64** (Intel Core i5-1145G7)
+From [results/comparison.md](results/comparison.md):
 
-| metric (50 weight layers)        |            B0 |            B1 |          X1 |          X2 |
-|:---------------------------------|--------------:|--------------:|------------:|------------:|
-| GEMM retired instructions        | 7,561,160,989 | 4,739,676,953 | 843,340,289 | 843,340,289 |
-| GEMM instructions per MAC        |         7.035 |         4.410 |       0.785 |       0.785 |
-| Requantization instructions      |   122,365,994 |   122,365,994 | 122,365,994 |  33,275,671 |
-| Total (GEMM + requantization)    | 7,683,526,983 | 4,862,042,947 | 965,706,283 | 876,615,960 |
-| Total vs B0                      |             - |   1.58x fewer |  7.96x fewer |  8.76x fewer |
-| Requantization share of total    |          1.6% |          2.5% |       12.7% |        3.8% |
-| GEMM kernel code size            |         226 B |         362 B |       220 B |       220 B |
+| metric (50 weight layers)        |            B0 |            B1 |            X1 |            X2 |
+|:---------------------------------|--------------:|--------------:|--------------:|--------------:|
+| GEMM retired instructions        | 7,561,160,989 | 4,739,676,953 |   977,696,705 |   977,696,705 |
+| GEMM instructions per MAC        |         7.035 |         4.410 |         0.910 |         0.910 |
+| Requantization instructions      |   122,365,992 |   122,365,992 |   122,365,992 |    33,275,671 |
+| Total (GEMM + requantization)    | 7,683,526,981 | 4,862,042,945 | 1,100,062,697 | 1,010,972,376 |
+| Total vs B0                      |             - |   1.58x fewer |   6.98x fewer |   7.60x fewer |
+| Requantization share of total    |          1.6% |          2.5% |         11.1% |          3.3% |
+| GEMM kernel code size            |         226 B |         362 B |         220 B |         220 B |
 
-
-Instruction mix of the GEMM kernel, per MAC (traced on a 2-layer sample of 50.8 M MACs; X2 is identical to X1 here):
+Instruction mix of the GEMM kernel, per MAC (traced on a sample of layers; X2 is identical to X1 here):
 
 | per MAC                    |    B0 |    B1 |    X1 |
 |:---------------------------|------:|------:|------:|
@@ -41,114 +41,52 @@ Instruction mix of the GEMM kernel, per MAC (traced on a 2-layer sample of 50.8 
 | stores                     | 0.005 | 0.005 | 0.005 |
 | multiplies                 | 1.000 | 1.000 | 0.000 |
 | branches / jumps           | 1.010 | 0.135 | 0.135 |
-| other ALU (adds, pointers) | 3.026 | 1.276 | 0.276 |
+| other ALU (adds, pointers) | 3.026 | 1.276 | 0.401 |
 | `qmac8`                    | 0.000 | 0.000 | 0.125 |
 
 **What to take from it:** unrolling alone (B1) removes about a third of the instructions, because it only removes loop
-overhead: the two loads and the multiply per MAC stay. `qmac8` removes the loads and multiplies as well, 5.62x fewer GEMM
-instructions than B1. After X1, requantization is 12.7% of the total, and `qreq` brings it back to 3.8%. What remains is
-the loop overhead inside the GEMM, and the operators that are not measured yet (see Limitations).
+overhead: the two loads and the multiply per MAC stay. `qmac8` removes the loads and multiplies as well, 4.85x fewer GEMM
+instructions than B1. After X1, requantization is 11.1% of the total, and `qreq` brings it back to 3.3%.
 
-## Setup (Ubuntu)
+## Final results: CV-Wally RTL and synthesis
 
-```bash
-# 1. system packages
-sudo apt update
-sudo apt install -y git make g++ rsync curl ca-certificates \
-    device-tree-compiler libboost-dev libboost-regex-dev libboost-system-dev \
-    gcc-riscv64-unknown-elf binutils-riscv64-unknown-elf
-curl -LsSf https://astral.sh/uv/install.sh | sh
+One whole DeiT-Tiny Transformer block on the CV-Wally RTL (Verilator), with a 16 KB instruction cache and a 16 KB data
+cache (4-way, 64-byte lines). Area and clock are from synthesis with SAED32 and SRAM macros: RTL Architect (RTLA) and
+Design Compiler (DC). Each version runs on the smallest core that has its instructions.
 
-# 2. get the project
-git clone https://github.com/hubertvx/RV64imc.git
-cd RV64imc
+| version | core | cycles | CPI | cycle speedup | time, RTLA clock | speedup per area, RTLA / DC |
+|:--|:--|--:|--:|--:|--:|--:|
+| B0 | baseline | 961,882,116 | 1.30 | 1.00× | 2.10 s | 1.0 / 1.0 |
+| B1 | baseline | 502,349,516 | 1.07 | 1.91× | 1.10 s | 1.9 / 1.9 |
+| X2 | `qmac8` and `qreq` | 135,012,979 | 1.29 | 7.12× | 0.31 s | 6.7 / 7.3 |
 
-# 3. Python environment, model, quantized weights
-uv venv --python 3.12 .venv
-uv pip install -r requirements.txt
-.venv/bin/python scripts/get_model.py                    # downloads models/model.tflite
-.venv/bin/python scripts/get_calib_images.py             # downloads 1,256 COCO images 
-.venv/bin/python scripts/quantize_w8a8.py                # writes models/deit_tiny_int8.npz
+| | baseline | X2 core |
+|:--|--:|--:|
+| core area, RTLA (mm²) | 3.306 | 3.311 |
+| logic without SRAM, RTLA (mm²) | 0.260 | 0.265 |
+| maximum clock, RTLA (MHz) | 459 | 435 |
 
-# 4. Spike, at the exact version this project was built with
-git clone https://github.com/riscv-software-src/riscv-isa-sim.git src/isa/riscv-isa-sim
-git -C src/isa/riscv-isa-sim checkout 5a760667bf0d0ab893173b9eeff9c109c8d7dd9a
-mkdir src/isa/riscv-isa-sim/build
-REPO=$PWD
-cd src/isa/riscv-isa-sim/build && ../configure --prefix="$REPO/install" && make -j"$(nproc)" && make install
+* The two instructions add 1.9% of logic (RTLA; 4.7% in DC), which is 0.15% of the core: the SRAM is 92% of the area.
+* No slowest path goes through the new unit. The two tools disagree about the X2 clock, so no clock gain is claimed.
+* Data caches of 64 to 256 KB make the core 3.3 to 7.8 times as large and the block at most 2% faster.
+* Matrix multiplication is still 90.6% of the X2 cycles.
 
-cd ../../../.. # back to main repo if currently at src/isa/riscv-isa-sim/build
-```
-
-
-Step 4 must use that exact Spike commit: different versions might have a different layout and the build fails.
-If already have the CV-Wally toolchain ([cvw toolchain installation](https://github.com/openhwfoundation/cvw#toolchain-installation-and-configuration)), put its tools on `PATH` (or set `RISCV=/opt/riscv`); the Makefile also
-searches there.
-
-
-## Setup (macOS)
-Tested on Apple Silicon (arm64).
-```bash
-# 1. command line tools, then Homebrew packages
-xcode-select --install
-
-brew install uv
-
-brew trust riscv-software-src/riscv
-brew tap riscv-software-src/riscv
-brew install riscv-tools
-
-# 2. get the project, Python environment, model: same as Ubuntu steps 2 and 3
-
-# 3. Spike: same as Ubuntu step 4
-
-```
-
-## Run
-
-```bash
-make check                                  # builds everything missing, runs every test
-python3 scripts/profile_kernels.py --config b0      
-python3 scripts/profile_kernels.py --config b1      
-python3 scripts/profile_kernels.py --config x1      
-python3 scripts/profile_kernels.py --config x2      
-python3 scripts/compare_configs.py b0 b1 x1 x2      
-```
-
-
-
-`make check` generates the test data (`scripts/export_c.py` runs automatically), builds the Spike extension, and runs:
-the runtime smoke test, the kernel unit tests (hand-checked values, and random shapes including odd sizes for B0 and B1),
-the `qmac8` test (534,309 checks) and the `qreq` test (5,480,059 checks), B0, B1, X1 and X2 on all 50 layers against
-numpy, and a check that the programs contain no floating-point instruction.
-
-
-
-### The Spike commands behind it
-
-Do not have to type any Spike command. They are written inside the project, so `make` and the Python script run
-them. The table shows a few examples of these commands and where each one is defined:
-
-| Spike command | Defined in |
+| file | content |
 |:--|:--|
-| run B0: `spike --isa=rv64imc_zicsr build/bench_layer_b0.elf` | `Makefile` (`run`, `test`); `scripts/profile_kernels.py` (`run_program()`) |
-| run X1: `install/bin/spike --extlib=build/libqmac8.so --extension=qmac8 --isa=rv64imc_zicsr build/bench_layer_x1.elf` | the same two files (`QEXT` in the Makefile, `main()` in the script) |
-| trace every instruction: the same command plus `-l` | `scripts/profile_kernels.py` (`trace_mix()`; `tools/instr_mix.c` reads the log) |
-| run X2: `install/bin/spike --extlib=build/libqreq.so --extension=qreq --isa=rv64imc_zicsr build/bench_layer_x2.elf` | `Makefile` (`QEXT2`); `scripts/profile_kernels.py` |
-| test the new instructions: the X1 / X2 command running `build/test_isa_qmac8.elf` and `build/test_isa_qreq.elf` | `Makefile` (`qtest`) |
-| test the runtime: `spike --isa=rv64imc_zicsr build/smoke_runtime.elf` | `Makefile` (`smoke`) |
+| [DESIGN.md](DESIGN.md) | the hardware, why it is built this way, the measured design space |
+| [EXPERIMENTS.md](EXPERIMENTS.md) | every experiment: command, output, result |
+| [REPRODUCE.md](REPRODUCE.md) | from an empty machine to every result, including the workstation synthesis |
+| [AI_USAGE.md](AI_USAGE.md) | what the AI assistant did |
+| [src/cvw/](src/cvw/) | patches on CV-Wally commit `80368f45c`: core, `qmac8`, `qreq`, cache study |
+| [results/](results/) | `cache16/` (RTL cycles, 16 KB), `cores/` (64 KB), `cache_block/` (larger data caches), `synth_cores/` (area and clock) |
 
+## How to reproduce
 
-Some flags used and its meaning
+**Follow [REPRODUCE.md](REPRODUCE.md).** It goes from an empty machine (macOS) to every result:
 
-| flag | meaning |
-|:--|:--|
-| `--isa=rv64imc_zicsr` | which RISC-V core Spike simulates (RV64IMC; `zicsr` lets the programs read the `minstret` counter with `csrr`) |
-| `--extlib=build/libqmac8.so` | load a compiled extension library (it contains the definition of `qmac8`) |
-| `--extension=qmac8` | switch on the extension of that name (`qreq` for `libqreq.so`) |
-| `-l` | print every executed instruction (address, encoding, name) |
-
-
+1. the tools, the model and Spike, then the tests and instruction counts;
+2. the RTL simulations on CV-Wally;
+3. the synthesis on the EE workstation;
 
 ## Calibration and evaluation images
 
@@ -159,7 +97,7 @@ downloaded by `scripts/get_calib_images.py` and are **not stored in the reposito
 | set | images | used for |
 |:--|--:|:--|
 | `data/coco/calib` | 256 | the only images that set the activation scales (`quantize_w8a8.py`) |
-| `data/coco/eval` | 1,000 | never used for calibration: the per-layer error check (first 32), the test image of the benchmark, and the accuracy measurement of the whole model later |
+| `data/coco/eval` | 1,000 | never used for calibration: the per-layer and block error checks (first 32) and the test image of the benchmark |
 
 * Chosen with a fixed seed (2026) from the 1,279 val2017 images under CC BY, CC BY-SA or "no known copyright
   restrictions" licences. The licence and the Flickr address of every image are in the manifest.
@@ -176,10 +114,15 @@ scripts/       get_model.py, get_calib_images.py, quantize_w8a8.py, export_c.py 
 src/runtime/   startup.S, linker.ld, runtime.c/.h, model_data.S                        bare-metal runtime for Spike
 src/kernels/   kernels.h, gemm_b0.c, gemm_b1.c, gemm_x1.c, requant.c, requant_x2.c,
                qmac8.h, qreq.h                                                         the code that is measured
-src/bench/     bench_layer.c                                                           runs and checks every layer
+src/bench/     bench_layer.c, bench_rtl.c, bench_micro.c, bench_block.c                Spike layers; RTL layers, microbenchmark, block
 src/isa/qmac8/ qmac8.cc, build_ext.mk                                                  qmac8 and qreq for Spike
 tests/         smoke_runtime.c, test_kernels_host.c, test_gemm_random_host.c,
-               test_isa_qmac8.c, test_isa_qreq.c
+               test_isa_qmac8.c, test_isa_qreq.c, test_hazard.c, rtl/                    instruction, hazard and RTL tests
+src/cvw/       01_core ... 03_cache_study patches, rtl/                                 CV-Wally changes
+scripts/       setup_cvw.sh, cores_run.sh, micro16.sh, cache16.sh, cache16_more.sh,
+               cache_block.sh, cores_block.sh                                          RTL runs
+               cores_pack.sh, cores_synth_ws.sh, ws_collect.sh, synth_summary.py       synthesis
+report/                                                                                report
 tools/         instr_mix.c                                                             classifies Spike's instruction trace
 results/       b0*.csv, b1*.csv, x1*.csv, x2*.csv, comparison.md, deit_tiny_macs.csv   reference measurements
 ```
@@ -187,11 +130,8 @@ results/       b0*.csv, b1*.csv, x1*.csv, x2*.csv, comparison.md, deit_tiny_macs
 
 ## Limitations
 
-* Retired instruction counts on Spike, **not cycles**. Cycles, CPI, clock and area need the CV-Wally RTL.
-* The measured workload is the 50 layers with stored weights (~86% of the MACs).
-* Only the 50 weight layers are measured. The attention matmuls, softmax, GELU, LayerNorm and residual adds are not;
-* B1 applies a single standard optimization (unrolling). A blocked or hand-scheduled kernel could be faster, so
-  the X1-vs-B1 ratio is an upper estimate of the gain over good C code.
+* No place and route and no power analysis. The maximum clock comes from the slack of one run per design with a 1 ns target.
+* Model-level accuracy was not measured; one block was compared with the floating-point model (cosine 0.992 on average).
 
 
 ## Credits
