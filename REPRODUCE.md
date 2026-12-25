@@ -19,6 +19,9 @@ differ. Every test must still say `PASS`.
 
 ### 1.1 Tools
 
+The tools come from Homebrew, which a new Mac does not have. Install it first with the command on [brew.sh](https://brew.sh),
+and follow the "Next steps" that it prints. Then:
+
 ```bash
 xcode-select --install
 brew tap riscv-software-src/riscv
