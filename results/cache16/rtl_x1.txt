@@ -1,0 +1,31 @@
+OP layernorm INSTRET: 2491830
+OP layernorm CYCLES: 2926401
+OP fc_matmul INSTRET: 79324314
+OP fc_matmul CYCLES: 105149377
+OP requant INSTRET: 10085192
+OP requant CYCLES: 11706752
+OP attn_reorder INSTRET: 137780
+OP attn_reorder CYCLES: 213396
+OP attn_matmul INSTRET: 14803053
+OP attn_matmul CYCLES: 17219845
+OP softmax INSTRET: 2358354
+OP softmax CYCLES: 2613052
+OP attn_norm INSTRET: 466311
+OP attn_norm CYCLES: 562219
+OP gelu INSTRET: 1059097
+OP gelu CYCLES: 1431894
+OP residual_add INSTRET: 1286076
+OP residual_add CYCLES: 1482828
+BLOCK_INSTRET: 112012007
+BLOCK_CYCLES: 143305764
+CHECK ln1 mismatches: 0
+CHECK qkv mismatches: 0
+CHECK attn mismatches: 0
+CHECK proj mismatches: 0
+CHECK add1 mismatches: 0
+CHECK ln2 mismatches: 0
+CHECK fc1 mismatches: 0
+CHECK gelu mismatches: 0
+CHECK fc2 mismatches: 0
+CHECK out mismatches: 0
+PASS

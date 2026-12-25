@@ -1,3 +1,3 @@
 config,kernel,instret,work,instr_per_work,mac_per_instr,load_per_work,store_per_work,mul_per_work,branch_per_work,custom_per_work,alu_per_work,ldst_per_work,kernel_code_bytes,program_text_bytes,mix_sample_work
-x1,gemm_s8,843340289,1074851328,0.785,1.2745,0.2552,0.0052,0.0000,0.1354,0.1250,0.2761,0.2604,220,1380,50835456
+x1,gemm_s8,977696705,1074851328,0.910,1.0994,0.2552,0.0052,0.0000,0.1354,0.1250,0.4011,0.2604,220,1380,50835456
 x1,requant,122365992,4123624,29.674,,3.0001,1.0001,1.0000,4.0015,0.0000,20.6444,4.0001,224,1380,264768

@@ -1,0 +1,10 @@
+run,memory,two_layer_cycles,branch_mispredicts,dcache_misses,identical_to_generic
+b0,generic,34691895,29429,68392,-
+b0,sram,34691895,29429,68392,yes
+b1,generic,20241425,29431,68402,-
+b1,sram,20241425,29431,68402,yes
+x1,generic,5830736,50875,68374,-
+x1,sram,5830736,50875,68374,yes
+x2,generic,5322939,43134,68560,-
+x2,sram,5322939,43134,68560,yes
+x2,sram with tutorial two-port wrappers,6314635,538982,68560,NO
