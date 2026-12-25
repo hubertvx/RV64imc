@@ -1,0 +1,15 @@
+design x1_16, configuration syn_sram_rv64imc_qx_i16d16, tool ra, host ws24, Thu Dec 24 23:06:54 CST 2026
+30bba8356ab5527754276932e6f69beb  src/ieu/controller.sv
+1c8cce906c86b8f749773fa2276741fb  src/ieu/regfile.sv
+282b64f5d0be408b5a32b2375063fd94  src/mdu/mdu.sv
+afd3328d49ae2dba80f66a9dd65d67c6  src/wally/wallypipelinedcore.sv
+14b25a59350b79cea089c76e6dd326ea  src/generic/mem/ram1p1rwbe.sv
+1fcdeadb28eb8980f096dedf0ebc33a2  src/generic/mem/ram1p1rwe.sv
+9291a894e7d24c713987252a5c3de8be  src/mdu/xqmac.sv
+localparam DCACHE_NUMWAYS = 32'd4;
+localparam DCACHE_WAYSIZEINBYTES = 32'd4096;
+localparam DCACHE_LINELENINBITS = 32'd512;
+localparam ICACHE_NUMWAYS = 32'd4;
+localparam ICACHE_WAYSIZEINBYTES = 32'd4096;
+localparam ICACHE_LINELENINBITS = 32'd512;
+localparam logic DTIM_SUPPORTED = 0;

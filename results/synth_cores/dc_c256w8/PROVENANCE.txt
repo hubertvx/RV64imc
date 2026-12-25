@@ -1,0 +1,12 @@
+design c256w8, configuration syn_sram_rv64imc_qx_c256w8, tool dc, host ws24, Tue Dec 22 19:43:23 CST 2026
+c831d2dea7f8862060e4c0d236894294  src/ieu/controller.sv
+1c8cce906c86b8f749773fa2276741fb  src/ieu/regfile.sv
+8d211b60c96285c8abfb2f1e03c8870e  src/mdu/mdu.sv
+5ffb95d354546a292c5689f91cc1e1f2  src/wally/wallypipelinedcore.sv
+fefe918355b3836d62df94321ea98dab  src/generic/mem/ram1p1rwbe.sv
+a2382b27e85eb8619ed220cf52a5a8c3  src/generic/mem/ram1p1rwe.sv
+7cefa2a2b29d6be4240537913451770a  src/mdu/xqmac.sv
+localparam DCACHE_NUMWAYS = 32'd8;
+localparam DCACHE_WAYSIZEINBYTES = 32'd32768;
+localparam DCACHE_LINELENINBITS = 32'd1024;
+localparam logic DTIM_SUPPORTED = 0;

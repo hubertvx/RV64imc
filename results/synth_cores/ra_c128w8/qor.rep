@@ -1,0 +1,112 @@
+****************************************
+Report : qor
+Design : wallypipelinedcorewrapper
+Version: U-2022.12-SP6
+Date   : Wed Dec 23 00:00:18 2026
+****************************************
+Information: Timer using 'Estimated Delay Calculation'. (TIM-050)
+
+
+Scenario           'default'
+Timing Path Group  '**in2reg_default**'
+----------------------------------------
+Levels of Logic:                     62
+Critical Path Length:              2.00
+Critical Path Slack:              -1.11
+Critical Path Clk Period:          1.00
+Total Negative Slack:          -8572.57
+No. of Violating Paths:           14860
+----------------------------------------
+
+Scenario           'default'
+Timing Path Group  '**reg2out_default**'
+----------------------------------------
+Levels of Logic:                     44
+Critical Path Length:              1.57
+Critical Path Slack:              -0.57
+Critical Path Clk Period:          1.00
+Total Negative Slack:            -30.67
+No. of Violating Paths:              65
+----------------------------------------
+
+Scenario           'default'
+Timing Path Group  '**in2out_default**'
+----------------------------------------
+Levels of Logic:                     37
+Critical Path Length:              1.31
+Critical Path Slack:              -0.31
+Critical Path Clk Period:          1.00
+Total Negative Slack:             -9.54
+No. of Violating Paths:              39
+----------------------------------------
+
+Scenario           'default'
+Timing Path Group  'clk'
+----------------------------------------
+Levels of Logic:                     72
+Critical Path Length:              2.49
+Critical Path Slack:              -1.46
+Critical Path Clk Period:          1.00
+Total Negative Slack:         -14059.44
+No. of Violating Paths:           17174
+Worst Hold Violation:             -0.16
+Total Hold Violation:          -1012.84
+No. of Hold Violations:           23841
+----------------------------------------
+
+
+Cell Count
+----------------------------------------
+Hierarchical Cell Count:              0
+Hierarchical Port Count:              0
+Leaf Cell Count:                 158907
+Buf/Inv Cell Count:               69957
+Buf Cell Count:                   15479
+Inv Cell Count:                   54478
+Combinational Cell Count:        139311
+   Single-bit Isolation Cell Count:                        0
+   Multi-bit Isolation Cell Count:                         0
+   Isolation Cell Banking Ratio:                           0.00%
+   Single-bit Level Shifter Cell Count:                    0
+   Multi-bit Level Shifter Cell Count:                     0
+   Level Shifter Cell Banking Ratio:                       0.00%
+   Single-bit ELS Cell Count:                              0
+   Multi-bit ELS Cell Count:                               0
+   ELS Cell Banking Ratio:                                 0.00%
+Sequential Cell Count:            19596
+   Integrated Clock-Gating Cell Count:                     353
+   Sequential Macro Cell Count:                            3304
+   Single-bit Sequential Cell Count:                       15939
+   Multi-bit Sequential Cell Count:                        0
+   Sequential Cell Banking Ratio:                          0.00%
+   BitsPerflop:                                            1.00
+Macro Count:                       3304
+----------------------------------------
+
+
+Area
+----------------------------------------
+Combinational Area:           571812.31
+Noncombinational Area:        108716.96
+Buf/Inv Area:                 378752.07
+Total Buffer Area:             86495.62
+Total Inverter Area:          292256.45
+Macro/Black Box Area:        15216238.68
+Net Area:                             0
+Net XLength:                 21745716.17
+Net YLength:                 35700455.47
+----------------------------------------
+Cell Area (netlist):                        15896767.95
+Cell Area (netlist and physical only):      15896767.95
+Net Length:                  57446171.64
+
+
+Design Rules
+----------------------------------------
+Total Number of Nets:            187958
+Nets with Violations:             43161
+Max Trans Violations:                 0
+Max Cap Violations:               43161
+----------------------------------------
+
+1

@@ -1,0 +1,140 @@
+****************************************
+Report : timing
+        -path_type full
+        -delay_type max
+        -nworst 1
+        -max_paths 1
+        -report_by design
+        -nets
+        -transition_time
+        -capacitance
+Design : wallypipelinedcorewrapper
+Version: U-2022.12-SP6
+Date   : Fri Dec 25 00:01:11 2026
+****************************************
+Information: Timer using 'Estimated Delay Calculation'. (TIM-050)
+
+  Startpoint: dut/mdu.mdu/div.div/wreg/q_reg[12] (rising edge-triggered flip-flop clocked by clk)
+  Endpoint: dut/mdu.mdu/div.div/wreg/q_reg[7] (rising edge-triggered flip-flop clocked by clk)
+  Mode: default
+  Corner: default
+  Scenario: default
+  Path Group: clk
+  Path Type: max
+
+  Point                                          Fanout    Cap      Trans      Incr      Path  
+  ----------------------------------------------------------------------------------------------------
+  clock clk (rise edge)                                                        0.00      0.00
+  clock network delay (ideal)                                                  0.18      0.18
+
+  dut/mdu.mdu/div.div/wreg/q_reg[12]/CLK (DFFX2_RVT)                 0.00      0.00      0.18 r
+  dut/mdu.mdu/div.div/wreg/q_reg[12]/Q (DFFX2_RVT)                   0.03      0.11      0.29 f
+  dut/mdu.mdu/div.div/W[0][12] (net)                7      8.04
+  A99192/Y (OR2X2_RVT)                                               0.03      0.04      0.33 f
+  N152182 (net)                                     3      2.67
+  ctmi_88773/Y (INVX0_RVT)                                           0.03      0.01      0.34 r
+  ctmn_124254 (net)                                 1      0.78
+  ctmi_55986/Y (OA21X1_RVT)                                          0.03      0.05      0.39 r
+  ctmn_124304 (net)                                 3      2.89
+  ctmi_55985/Y (OA21X1_RVT)                                          0.03      0.04      0.43 r
+  ctmn_124308 (net)                                 1      0.79
+  A101664/Y (OA21X1_RVT)                                             0.03      0.04      0.47 r
+  N152189 (net)                                     1      0.77
+  A101891/Y (OA21X1_RVT)                                             0.03      0.04      0.51 r
+  ctmn_124310 (net)                                 1      3.37
+  HFSBUF_661_114282/Y (NBUFFX8_RVT)                                  0.03      0.04      0.54 r
+  HFSNET_10230 (net)                               18     19.75
+  ctmi_56106/Y (OA21X1_RVT)                                          0.03      0.04      0.59 r
+  ctmn_124440 (net)                                 1      1.76
+  HFSBUF_171_111975/Y (NBUFFX8_RVT)                                  0.03      0.03      0.62 r
+  HFSNET_8179 (net)                                 6     15.16
+  A100957/Y (OAI21X2_RVT)                                            0.03      0.06      0.68 f
+  ctmn_124504 (net)                                 2      5.90
+  HFSBUF_2175_117106/Y (NBUFFX16_RVT)                                0.03      0.03      0.71 f
+  HFSNET_12568 (net)                                6     34.85
+  HFSINV_1384_117105/Y (INVX8_RVT)                                   0.03      0.04      0.75 r
+  HFSNET_12567 (net)                               23     32.50
+  A101742/Y (AO21X1_RVT)                                             0.03      0.03      0.79 r
+  N153705 (net)                                     1      0.91
+  A101744/Y (OA21X1_RVT)                                             0.03      0.05      0.83 r
+  ctmn_125085 (net)                                 3      3.99
+  A101729/Y (OR2X1_RVT)                                              0.03      0.04      0.87 r
+  ctmn_125210 (net)                                 2      1.65
+  A101732/Y (AO21X1_RVT)                                             0.03      0.05      0.92 r
+  ctmn_125211 (net)                                 3      3.04
+  A101740/Y (OA21X2_RVT)                                             0.03      0.05      0.97 r
+  ctmn_125215 (net)                                 5      5.44
+  A96878/Y (OA21X1_RVT)                                              0.03      0.04      1.02 r
+  N150750 (net)                                     1      1.04
+  A96879/Y (OA21X1_RVT)                                              0.03      0.04      1.06 r
+  ctmn_125224 (net)                                 1      1.85
+  HFSBUF_616_113824/Y (NBUFFX8_RVT)                                  0.03      0.04      1.09 r
+  HFSNET_9822 (net)                                17     19.10
+  ctmTdsLR_4_123936/Y (OA21X1_RVT)                                   0.03      0.04      1.14 r
+  tmp_net157445 (net)                               1      0.63
+  ctmTdsLR_2_123934/Y (OA21X2_RVT)                                   0.03      0.04      1.18 r
+  tmp_net157446 (net)                               2      4.44
+  ctmTdsLR_1_125193/Y (NBUFFX32_RVT)                                 0.03      0.04      1.21 r
+  HFSNET_12580 (net)                               31     46.11
+  ctmi_57159/Y (MUX21X2_RVT)                                         0.03      0.07      1.28 f
+  ctmn_125488 (net)                                 6      6.63
+  A101590/Y (AND2X1_RVT)                                             0.03      0.04      1.32 f
+  N153618 (net)                                     1      0.96
+  ctmTdsLR_1_124800/Y (OA21X1_RVT)                                   0.03      0.04      1.36 f
+  tmp_net157987 (net)                               1      0.75
+  ctmTdsLR_2_124801/Y (OA21X2_RVT)                                   0.03      0.05      1.41 f
+  ctmn_125500 (net)                                 6      7.82
+  ctmTdsLR_1_120159/Y (OA21X1_RVT)                                   0.03      0.04      1.45 f
+  tmp_net155022 (net)                               1      5.38
+  A100662/Y (OA21X2_RVT)                                             0.03      0.04      1.49 f
+  N153848 (net)                                     1      3.31
+  HFSBUF_642_114281/Y (NBUFFX16_RVT)                                 0.03      0.04      1.53 f
+  HFSNET_10229 (net)                               18     22.10
+  ctmi_55918/Y (OA21X2_RVT)                                          0.03      0.05      1.58 f
+  ctmn_125556 (net)                                 2      7.66
+  A99605/Y (OAI221X2_RVT)                                            0.03      0.07      1.65 r
+  N152442 (net)                                     2     10.26
+  HFSBUF_280_116848/Y (NBUFFX32_RVT)                                 0.03      0.04      1.68 r
+  HFSNET_12330 (net)                               24     50.32
+  ctmi_57774/Y (MUX21X2_RVT)                                         0.03      0.06      1.74 r
+  ctmn_126115 (net)                                 3      4.23
+  A96845/Y (AND2X1_RVT)                                              0.03      0.04      1.78 r
+  N150736 (net)                                     3      3.11
+  A96847/Y (OA21X1_RVT)                                              0.03      0.05      1.83 r
+  ctmn_126122 (net)                                 3      3.86
+  A96851/Y (AO21X2_RVT)                                              0.03      0.05      1.88 r
+  ctmn_126126 (net)                                 5      4.99
+  A96927/Y (AO21X1_RVT)                                              0.03      0.05      1.93 r
+  N150778 (net)                                     1      0.79
+  A95601/Y (AO21X1_RVT)                                              0.03      0.03      1.96 r
+  N151620 (net)                                     1      3.13
+  HFSBUF_638_114225/Y (NBUFFX16_RVT)                                 0.03      0.04      2.00 r
+  HFSNET_10183 (net)                               17     20.09
+  A99579/Y (AO21X2_RVT)                                              0.03      0.05      2.05 r
+  N151764 (net)                                     2      9.32
+  HFSBUF_2005_115358/Y (NBUFFX32_RVT)                                0.03      0.04      2.08 r
+  HFSNET_11125 (net)                               34     45.45
+  ctmTdsLR_1_124600/Y (AND2X2_RVT)                                   0.03      0.04      2.12 r
+  N150732 (net)                                     1      4.43
+  A96836/Y (OA21X2_RVT)                                              0.03      0.05      2.17 r
+  ctmn_126731 (net)                                 2      5.06
+  HFSBUF_393_116443/Y (NBUFFX16_RVT)                                 0.03      0.04      2.20 r
+  HFSNET_11995 (net)                               33     43.45
+  A100842/Y (AO22X1_RVT)                                             0.03      0.05      2.26 r
+  dut/mdu.mdu/div.div/WNext[7] (net)                1      0.93
+  dut/mdu.mdu/div.div/wreg/q_reg[7]/D (DFFX2_RVT)                    0.03      0.00      2.26 r
+  data arrival time                                                                      2.26
+
+  clock clk (rise edge)                                                        1.00      1.00
+  clock network delay (ideal)                                                  0.16      1.16
+  dut/mdu.mdu/div.div/wreg/q_reg[7]/CLK (DFFX2_RVT)                  0.00      0.00      1.16 r
+  library setup time                                                          -0.04      1.12
+  data required time                                                                     1.12
+  ----------------------------------------------------------------------------------------------------
+  data required time                                                                     1.12
+  data arrival time                                                                     -2.26
+  ----------------------------------------------------------------------------------------------------
+  slack (VIOLATED)                                                                      -1.13
+
+
+1

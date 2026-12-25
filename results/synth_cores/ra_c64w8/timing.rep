@@ -1,0 +1,192 @@
+****************************************
+Report : timing
+        -path_type full
+        -delay_type max
+        -nworst 1
+        -max_paths 1
+        -report_by design
+        -nets
+        -transition_time
+        -capacitance
+Design : wallypipelinedcorewrapper
+Version: U-2022.12-SP6
+Date   : Tue Dec 22 23:19:48 2026
+****************************************
+Information: Timer using 'Estimated Delay Calculation'. (TIM-050)
+
+  Startpoint: dut/ifu/bus.icache.icache/CacheWays[14]/ValidWay_reg (rising edge-triggered flip-flop clocked by clk)
+  Endpoint: dut/ifu/bus.icache.icache/CacheWays[14]/ValidWay_reg (rising edge-triggered flip-flop clocked by clk)
+  Mode: default
+  Corner: default
+  Scenario: default
+  Path Group: clk
+  Path Type: max
+
+  Point                                          Fanout    Cap      Trans      Incr      Path  
+  ----------------------------------------------------------------------------------------------------
+  clock clk (rise edge)                                                        0.00      0.00
+  clock network delay (ideal)                                                  0.00      0.00
+
+  dut/ifu/bus.icache.icache/CacheWays[14]/ValidWay_reg/CLK (DFFX2_RVT)
+                                                                     0.00      0.00      0.00 r
+  dut/ifu/bus.icache.icache/CacheWays[14]/ValidWay_reg/Q (DFFX2_RVT)
+                                                                     0.03      0.09      0.09 r
+  dut/ifu/bus.icache.icache/ValidWay[14] (net)      1      2.56
+  HFSBUF_47_155406/Y (NBUFFX16_RVT)                                  0.03      0.03      0.12 r
+  HFSNET_15435 (net)                                3     48.52
+  ctmTdsLR_1_196516/Y (AND3X1_RVT)                                   0.03      0.04      0.15 r
+  tmp_net181938 (net)                               1      0.81
+  ctmTdsLR_2_196517/Y (AND2X1_RVT)                                   0.03      0.04      0.19 r
+  ctmn_128714 (net)                                 3      3.34
+  ctmi_60090/Y (AO21X1_RVT)                                          0.03      0.05      0.24 r
+  ctmn_128716 (net)                                 1      0.69
+  ctmi_60088/Y (NAND3X0_RVT)                                         0.03      0.03      0.27 f
+  ctmn_128717 (net)                                 2      2.51
+  ctmi_60082/Y (OA21X1_RVT)                                          0.03      0.04      0.31 f
+  ctmn_128718 (net)                                 1      2.44
+  ctmTdsLR_1_194461/Y (AND2X1_RVT)                                   0.03      0.04      0.35 f
+  tmp_net180678 (net)                               2      2.01
+  ctmTdsLR_2_194462/Y (AND2X2_RVT)                                   0.03      0.04      0.39 f
+  ctmn_146173 (net)                                 5      6.25
+  ctmi_117707/Y (OR2X2_RVT)                                          0.03      0.04      0.43 f
+  ctmn_146895 (net)                                 2      7.02
+  HFSINV_256_168582/Y (INVX8_RVT)                                    0.03      0.02      0.46 r
+  HFSNET_28279 (net)                                6      9.90
+  ctmi_60668/Y (AND2X2_RVT)                                          0.03      0.04      0.49 r
+  ctmn_129295 (net)                                 2      5.08
+  HFSBUF_17_155893/Y (NBUFFX8_RVT)                                   0.03      0.03      0.52 r
+  HFSNET_15827 (net)                                2     18.02
+  ctmTdsLR_2_197603/Y (INVX0_RVT)                                    0.03      0.01      0.54 f
+  tmp_net182626 (net)                               1      2.43
+  ctmTdsLR_3_197604/Y (OAI22X2_RVT)                                  0.03      0.06      0.59 r
+  ctmn_129391 (net)                                 1      8.21
+  HFSBUF_17_186567/Y (NBUFFX16_RVT)                                  0.03      0.03      0.62 r
+  HFSNET_45256 (net)                                2     35.26
+  HFSBUF_4004_182865/Y (NBUFFX32_RVT)                                0.03      0.04      0.66 r
+  HFSNET_41808 (net)                               36    133.25
+  HFSINV_754_182862/Y (INVX8_RVT)                                    0.03      0.01      0.67 f
+  HFSNET_41805 (net)                                1     22.99
+  HFSINV_741_182861/Y (INVX32_RVT)                                   0.03      0.04      0.72 r
+  HFSNET_41804 (net)                               29     84.53
+  ctmi_62396/Y (AO22X1_RVT)                                          0.03      0.05      0.76 r
+  ctmn_130974_CDR1 (net)                            1      9.93
+  HFSBUF_2_135559/Y (NBUFFX16_RVT)                                   0.03      0.03      0.79 r
+  HFSNET_1069 (net)                                 1     68.87
+  ctmi_62394/Y (OR4X4_RVT)                                           0.03      0.08      0.87 r
+  ctmn_130977_CDR1 (net)                            1     18.37
+  HFSINV_4_135557/Y (INVX16_RVT)                                     0.03      0.01      0.88 f
+  HFSNET_1068 (net)                                 1     30.94
+  ctmTdsLR_2_197751/Y (NAND2X0_RVT)                                  0.03      0.03      0.91 r
+  tmp_net182723 (net)                               1      0.70
+  ctmTdsLR_3_197752/Y (NOR3X0_RVT)                                   0.03      0.06      0.97 f
+  tmp_net182724 (net)                               1      2.09
+  ctmTdsLR_4_197753/Y (OR2X2_RVT)                                    0.03      0.04      1.01 f
+  N173509 (net)                                     1      7.28
+  ctmTdsLR_2_193712/Y (AND2X1_RVT)                                   0.03      0.04      1.04 f
+  tmp_net180223 (net)                               1      0.97
+  ctmTdsLR_1_195593/Y (AND2X1_RVT)                                   0.03      0.04      1.08 f
+  tmp_net181383 (net)                               1      0.62
+  ctmTdsLR_2_195594/Y (OA21X1_RVT)                                   0.03      0.04      1.12 f
+  tmp_net181384 (net)                               1      0.89
+  ctmTdsLR_2_197528/Y (OA21X1_RVT)                                   0.03      0.04      1.16 f
+  tmp_net180220 (net)                               1      1.45
+  ctmTdsLR_2_196746/Y (AND2X1_RVT)                                   0.03      0.04      1.20 f
+  tmp_net182085 (net)                               1      0.78
+  ctmTdsLR_3_197526/Y (AND2X1_RVT)                                   0.03      0.04      1.24 f
+  tmp_net182086 (net)                               1      2.38
+  ctmTdsLR_4_196748/Y (NAND2X4_RVT)                                  0.03      0.03      1.26 r
+  HFSNET_15563 (net)                                1      2.41
+  ZBUF_21_inst_198097/Y (NBUFFX16_RVT)                               0.03      0.03      1.29 r
+  ZBUF_21_234 (net)                                 1     39.60
+  HFSINV_1532_155568/Y (INVX16_RVT)                                  0.03      0.01      1.31 f
+  HFSNET_15562 (net)                                1     51.18
+  ZINV_1531_inst_189419/Y (INVX32_RVT)                               0.03      0.02      1.32 r
+  ZINV_1531_37 (net)                                1     67.84
+  ZINV_563_inst_189418/Y (INVX32_RVT)                                0.03      0.02      1.34 f
+  ZINV_563_37 (net)                                 2     82.17
+  ctmTdsLR_1_196433/Y (INVX32_RVT)                                   0.03      0.02      1.36 r
+  tmp_net181882 (net)                               1     65.91
+  ctmTdsLR_1_193699/Y (OR2X1_RVT)                                    0.03      0.04      1.40 r
+  tmp_net178618 (net)                               1      0.96
+  ctmTdsLR_1_197290/Y (NAND3X0_RVT)                                  0.03      0.03      1.43 f
+  tmp_net182423 (net)                               1      0.93
+  ctmTdsLR_3_191019/Y (AND2X2_RVT)                                   0.03      0.04      1.47 f
+  N176461 (net)                                     5      7.49
+  ctmTdsLR_1_197103/Y (OR2X1_RVT)                                    0.03      0.04      1.51 f
+  tmp_net182299 (net)                               1      0.89
+  ctmTdsLR_2_197104/Y (OR2X2_RVT)                                    0.03      0.04      1.55 f
+  N175711 (net)                                     4      5.35
+  ctmTdsLR_1_197436/Y (NAND2X0_RVT)                                  0.03      0.03      1.58 r
+  tmp_net181857 (net)                               1      1.55
+  ctmTdsLR_3_196396/Y (OR2X2_RVT)                                    0.03      0.04      1.62 r
+  N176182 (net)                                     5      5.83
+  ctmTdsLR_2_196717/Y (NAND2X0_RVT)                                  0.03      0.02      1.64 f
+  tmp_net182072 (net)                               1      0.84
+  ctmTdsLR_1_196021/Y (OR2X2_RVT)                                    0.03      0.04      1.68 f
+  N173465 (net)                                     6      9.19
+  ctmTdsLR_2_191817/Y (OA21X1_RVT)                                   0.03      0.04      1.72 f
+  tmp_net179119 (net)                               1      1.67
+  ctmTdsLR_1_191816/Y (INVX2_RVT)                                    0.03      0.01      1.74 r
+  N175110 (net)                                     1      1.56
+  A129540/Y (OA21X1_RVT)                                             0.03      0.04      1.78 r
+  dut/ifu/bus.icache.icache/CacheSetData[1] (net)
+                                                    1      2.31
+  ZBUF_2_inst_189254/Y (NBUFFX16_RVT)                                0.03      0.03      1.81 r
+  ZBUF_2_10 (net)                                   2     51.06
+  HFSINV_48427_184508/Y (INVX32_RVT)                                 0.03      0.02      1.83 f
+  HFSNET_43439 (net)                                2     75.94
+  HFSINV_46583_184490/Y (INVX16_RVT)                                 0.03      0.02      1.85 r
+  HFSNET_43421 (net)                                2     38.33
+  ZINV_748_inst_189258/Y (INVX16_RVT)                                0.03      0.01      1.86 f
+  ZINV_748_11 (net)                                 1     44.96
+  ZINV_665_inst_189257/Y (INVX16_RVT)                                0.03      0.02      1.88 r
+  ZINV_665_11 (net)                                 2     28.20
+  ctmTdsLR_1_197069/Y (NBUFFX32_RVT)                                 0.03      0.03      1.91 r
+  HFSNET_43419 (net)                                3     55.26
+  ZINV_758_inst_189266/Y (INVX16_RVT)                                0.03      0.01      1.93 f
+  ZINV_758_12 (net)                                 1     33.34
+  ZINV_343_inst_189265/Y (INVX32_RVT)                                0.03      0.02      1.95 r
+  ZINV_343_12 (net)                                 4     66.22
+  HFSINV_18785_184478/Y (INVX16_RVT)                                 0.03      0.02      1.97 f
+  HFSNET_43409 (net)                                2     18.60
+  ZINV_1967_inst_189439/Y (INVX16_RVT)                               0.03      0.02      1.98 r
+  ZINV_1967_38 (net)                                2     41.04
+  ctmTdsLR_1_191789/Y (INVX32_RVT)                                   0.03      0.04      2.02 f
+  HFSNET_43408 (net)                               17     58.86
+  A125892/Y (OR4X4_RVT)                                              0.03      0.08      2.10 f
+  ctmn_154107 (net)                                 5      9.00
+  ctmi_119317/Y (OR2X4_RVT)                                          0.03      0.04      2.14 f
+  ctmn_154115 (net)                                 1     12.24
+  HFSINV_920_178695/Y (INVX16_RVT)                                   0.03      0.04      2.18 r
+  HFSNET_38096 (net)                               26     31.99
+  ctmTdsLR_1_194624/Y (AO22X1_RVT)                                   0.03      0.05      2.23 r
+  tmp_net180761 (net)                               1      0.92
+  ctmTdsLR_1_196882/Y (AO221X1_RVT)                                  0.03      0.05      2.28 r
+  tmp_net182167 (net)                               1      0.86
+  ctmTdsLR_2_196883/Y (NOR3X2_RVT)                                   0.03      0.06      2.33 f
+  tmp_net181708 (net)                               1      5.55
+  ctmTdsLR_3_197312/Y (NAND2X0_RVT)                                  0.03      0.03      2.36 r
+  tmp_net182439 (net)                               1      1.59
+  ctmTdsLR_4_193395/Y (OR3X1_RVT)                                    0.03      0.04      2.40 r
+  tmp_net180015 (net)                               1      0.76
+  ctmTdsLR_6_193397/Y (OR2X2_RVT)                                    0.03      0.04      2.44 r
+  dut/ifu/bus.icache.icache/CacheWays[14]/N130 (net)
+                                                    1      6.72
+  dut/ifu/bus.icache.icache/CacheWays[14]/ValidWay_reg/D (DFFX2_RVT)
+                                                                     0.03      0.00      2.44 r
+  data arrival time                                                                      2.44
+
+  clock clk (rise edge)                                                        1.00      1.00
+  clock network delay (ideal)                                                  0.00      1.00
+  dut/ifu/bus.icache.icache/CacheWays[14]/ValidWay_reg/CLK (DFFX2_RVT)
+                                                                     0.00      0.00      1.00 r
+  library setup time                                                          -0.04      0.96
+  data required time                                                                     0.96
+  ----------------------------------------------------------------------------------------------------
+  data required time                                                                     0.96
+  data arrival time                                                                     -2.44
+  ----------------------------------------------------------------------------------------------------
+  slack (VIOLATED)                                                                      -1.48
+
+
+1

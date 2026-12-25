@@ -2,7 +2,7 @@
 Report : qor
 Design : wallypipelinedcorewrapper
 Version: U-2022.12-SP6
-Date   : Thu Dec 17 21:32:33 2026
+Date   : Tue Dec 22 03:47:55 2026
 ****************************************
 Information: Timer using 'Estimated Delay Calculation'. (TIM-050)
 
@@ -10,48 +10,48 @@ Information: Timer using 'Estimated Delay Calculation'. (TIM-050)
 Scenario           'default'
 Timing Path Group  '**in2reg_default**'
 ----------------------------------------
-Levels of Logic:                     62
-Critical Path Length:              2.02
-Critical Path Slack:              -1.05
+Levels of Logic:                     64
+Critical Path Length:              2.15
+Critical Path Slack:              -1.18
 Critical Path Clk Period:          1.00
-Total Negative Slack:          -7834.32
-No. of Violating Paths:           14510
+Total Negative Slack:          -9590.12
+No. of Violating Paths:           14390
 ----------------------------------------
 
 Scenario           'default'
 Timing Path Group  '**reg2out_default**'
 ----------------------------------------
-Levels of Logic:                     53
-Critical Path Length:              1.85
-Critical Path Slack:              -0.79
+Levels of Logic:                     55
+Critical Path Length:              1.98
+Critical Path Slack:              -0.92
 Critical Path Clk Period:          1.00
-Total Negative Slack:            -40.53
+Total Negative Slack:            -48.81
 No. of Violating Paths:              64
 ----------------------------------------
 
 Scenario           'default'
 Timing Path Group  '**in2out_default**'
 ----------------------------------------
-Levels of Logic:                     40
-Critical Path Length:              1.34
-Critical Path Slack:              -0.34
+Levels of Logic:                     43
+Critical Path Length:              1.36
+Critical Path Slack:              -0.36
 Critical Path Clk Period:          1.00
-Total Negative Slack:            -10.85
+Total Negative Slack:            -10.40
 No. of Violating Paths:              44
 ----------------------------------------
 
 Scenario           'default'
 Timing Path Group  'clk'
 ----------------------------------------
-Levels of Logic:                     58
-Critical Path Length:              2.41
-Critical Path Slack:              -1.38
+Levels of Logic:                     75
+Critical Path Length:              2.55
+Critical Path Slack:              -1.54
 Critical Path Clk Period:          1.00
-Total Negative Slack:         -13990.82
-No. of Violating Paths:           26991
-Worst Hold Violation:             -0.13
-Total Hold Violation:           -405.89
-No. of Hold Violations:           11050
+Total Negative Slack:         -19119.29
+No. of Violating Paths:           31852
+Worst Hold Violation:             -0.12
+Total Hold Violation:           -384.07
+No. of Hold Violations:           10418
 ----------------------------------------
 
 
@@ -59,11 +59,11 @@ Cell Count
 ----------------------------------------
 Hierarchical Cell Count:              0
 Hierarchical Port Count:              0
-Leaf Cell Count:                 134713
-Buf/Inv Cell Count:               44882
-Buf Cell Count:                    9031
-Inv Cell Count:                   35851
-Combinational Cell Count:        116513
+Leaf Cell Count:                 131560
+Buf/Inv Cell Count:               43460
+Buf Cell Count:                    8841
+Inv Cell Count:                   34619
+Combinational Cell Count:        113488
    Single-bit Isolation Cell Count:                        0
    Multi-bit Isolation Cell Count:                         0
    Isolation Cell Banking Ratio:                           0.00%
@@ -73,10 +73,10 @@ Combinational Cell Count:        116513
    Single-bit ELS Cell Count:                              0
    Multi-bit ELS Cell Count:                               0
    ELS Cell Banking Ratio:                                 0.00%
-Sequential Cell Count:            18200
+Sequential Cell Count:            18072
    Integrated Clock-Gating Cell Count:                     276
    Sequential Macro Cell Count:                            2280
-   Single-bit Sequential Cell Count:                       15644
+   Single-bit Sequential Cell Count:                       15516
    Multi-bit Sequential Cell Count:                        0
    Sequential Cell Banking Ratio:                          0.00%
    BitsPerflop:                                            1.00
@@ -86,27 +86,27 @@ Macro Count:                       2280
 
 Area
 ----------------------------------------
-Combinational Area:           394894.03
-Noncombinational Area:        106501.58
-Buf/Inv Area:                 204509.17
-Total Buffer Area:             42156.64
-Total Inverter Area:          162352.52
+Combinational Area:           385721.97
+Noncombinational Area:        105617.16
+Buf/Inv Area:                 199564.80
+Total Buffer Area:             39853.59
+Total Inverter Area:          159711.21
 Macro/Black Box Area:        10607467.09
 Net Area:                             0
-Net XLength:                 14523684.25
-Net YLength:                 26514502.42
+Net XLength:                 14668904.48
+Net YLength:                 23964396.09
 ----------------------------------------
-Cell Area (netlist):                        11108862.71
-Cell Area (netlist and physical only):      11108862.71
-Net Length:                  41038186.67
+Cell Area (netlist):                        11098806.23
+Cell Area (netlist and physical only):      11098806.23
+Net Length:                  38633300.57
 
 
 Design Rules
 ----------------------------------------
-Total Number of Nets:            156147
-Nets with Violations:             32611
+Total Number of Nets:            152950
+Nets with Violations:             31778
 Max Trans Violations:                 0
-Max Cap Violations:               32611
+Max Cap Violations:               31778
 ----------------------------------------
 
 1

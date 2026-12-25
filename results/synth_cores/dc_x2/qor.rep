@@ -3,19 +3,19 @@
 Report : qor
 Design : wallypipelinedcorewrapper
 Version: X-2025.06
-Date   : Thu Dec 17 23:14:49 2026
+Date   : Tue Dec 22 16:15:28 2026
 ****************************************
 
 
   Timing Path Group 'clk'
   -----------------------------------
-  Levels of Logic:          50.000000
-  Critical Path Length:      2.319000
-  Critical Path Slack:      -1.348236
+  Levels of Logic:          53.000000
+  Critical Path Length:      2.251677
+  Critical Path Slack:      -1.275738
   Critical Path Clk Period:  1.000000
-  Total Negative Slack: -35417.878906
+  Total Negative Slack: -34499.632812
   No. of Violating Paths:
-                         39342.000000
+                         39226.000000
   Worst Hold Violation:      0.000000
   Total Hold Violation:      0.000000
   No. of Hold Violations:    0.000000
@@ -26,43 +26,44 @@ Date   : Thu Dec 17 23:14:49 2026
   -----------------------------------
   Hierarchical Cell Count:          0
   Hierarchical Port Count:          0
-  Leaf Cell Count:             191557
-  Buf/Inv Cell Count:           74998
-  Buf Cell Count:               28440
-  Inv Cell Count:               46558
+  Leaf Cell Count:             191912
+  Buf/Inv Cell Count:           77476
+  Buf Cell Count:               31071
+  Inv Cell Count:               46405
   CT Buf/Inv Cell Count:            0
-  Combinational Cell Count:    173626
-  Sequential Cell Count:        17931
+  Combinational Cell Count:    174109
+  Sequential Cell Count:        17803
   Macro Count:                      0
   -----------------------------------
 
 
   Area
   -----------------------------------
-  Combinational Area:   467369.545236
+  Combinational Area:   468096.143226
   Noncombinational Area:
-                        104101.451973
-  Buf/Inv Area:         194544.182125
-  Total Buffer Area:    105275.847925
-  Total Inverter Area:   89268.334199
+                        107618.804104
+  Buf/Inv Area:         200607.549834
+  Total Buffer Area:    114780.325262
+  Total Inverter Area:   85827.224572
   Macro/Black Box Area:
                       10609283.601562
   Net Area:                  0.000000
   Net XLength        :
-                      11664227.000000
-  Net YLength        : 9726857.000000
+                      11746811.000000
+  Net YLength        :
+                      10149053.000000
   -----------------------------------
-  Cell Area:          11180754.598772
-  Design Area:        11180754.598772
-  Net Length        : 21391084.000000
+  Cell Area:          11184998.548893
+  Design Area:        11184998.548893
+  Net Length        : 21895864.000000
 
 
   Design Rules
   -----------------------------------
-  Total Number of Nets:        210495
-  Nets With Violations:          1273
-  Max Trans Violations:           799
-  Max Cap Violations:            1115
+  Total Number of Nets:        210848
+  Nets With Violations:           976
+  Max Trans Violations:           402
+  Max Cap Violations:             643
   Max Fanout Violations:            1
   -----------------------------------
 
@@ -73,14 +74,14 @@ Date   : Thu Dec 17 23:14:49 2026
   -----------------------------------------
   Resource Sharing:                0.000000
   Logic Optimization:              0.000000
-  Mapping Optimization:            3358.960938
+  Mapping Optimization:            3405.373047
   -----------------------------------------
-  Overall Compile Time:            4149.353516
-  Overall Compile Wall Clock Time: 4197.491699
+  Overall Compile Time:            4080.446289
+  Overall Compile Wall Clock Time: 4225.119141
 
   --------------------------------------------------------------------
 
-  Design  WNS: 1.348236  TNS: 35417.878906  Number of Violating Paths: 39342
+  Design  WNS: 1.275738  TNS: 34499.632812  Number of Violating Paths: 39226
 
 
   Design (Hold)  WNS: 0.000000  TNS: 0.000000  Number of Violating Paths: 0

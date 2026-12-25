@@ -1,0 +1,88 @@
+ 
+****************************************
+Report : qor
+Design : wallypipelinedcorewrapper
+Version: X-2025.06
+Date   : Thu Dec 24 10:46:44 2026
+****************************************
+
+
+  Timing Path Group 'clk'
+  -----------------------------------
+  Levels of Logic:          55.000000
+  Critical Path Length:      2.068332
+  Critical Path Slack:      -1.096747
+  Critical Path Clk Period:  1.000000
+  Total Negative Slack: -11937.539062
+  No. of Violating Paths:
+                         17349.000000
+  Worst Hold Violation:      0.000000
+  Total Hold Violation:      0.000000
+  No. of Hold Violations:    0.000000
+  -----------------------------------
+
+
+  Cell Count
+  -----------------------------------
+  Hierarchical Cell Count:          0
+  Hierarchical Port Count:          0
+  Leaf Cell Count:             108015
+  Buf/Inv Cell Count:           29934
+  Buf Cell Count:                8138
+  Inv Cell Count:               21796
+  CT Buf/Inv Cell Count:            0
+  Combinational Cell Count:     95832
+  Sequential Cell Count:        12183
+  Macro Count:                      0
+  -----------------------------------
+
+
+  Area
+  -----------------------------------
+  Combinational Area:   246449.027663
+  Noncombinational Area: 78888.332833
+  Buf/Inv Area:          60712.714374
+  Total Buffer Area:     27578.944483
+  Total Inverter Area:   33133.769891
+  Macro/Black Box Area:
+                       3046655.320312
+  Net Area:                  0.000000
+  Net XLength        : 2984644.250000
+  Net YLength        : 2536609.250000
+  -----------------------------------
+  Cell Area:           3371992.680809
+  Design Area:         3371992.680809
+  Net Length        :  5521253.500000
+
+
+  Design Rules
+  -----------------------------------
+  Total Number of Nets:        115072
+  Nets With Violations:           330
+  Max Trans Violations:            84
+  Max Cap Violations:             327
+  -----------------------------------
+
+
+  Hostname: ws24
+
+  Compile CPU Statistics
+  -----------------------------------------
+  Resource Sharing:                0.000000
+  Logic Optimization:              0.000000
+  Mapping Optimization:            645.060547
+  -----------------------------------------
+  Overall Compile Time:            810.979492
+  Overall Compile Wall Clock Time: 816.637451
+
+  --------------------------------------------------------------------
+
+  Design  WNS: 1.096747  TNS: 11937.539062  Number of Violating Paths: 17349
+
+
+  Design (Hold)  WNS: 0.000000  TNS: 0.000000  Number of Violating Paths: 0
+
+  --------------------------------------------------------------------
+
+
+1
